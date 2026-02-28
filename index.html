@@ -1,0 +1,3990 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <title>Grind Mode</title>
+  <meta name="theme-color" content="#080810" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Grind Mode" />
+  <meta name="description" content="Goggins-mode gamified habit tracker. No mercy. No excuses. Just results." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ═══════════ RESET & ROOT ═══════════ */
+    :root {
+      --bg: #080810;
+      --bg2: #0d0d1a;
+      --bg3: #12122a;
+      --bg4: #1a1a35;
+      --bg5: #22224a;
+      --border: #1e1e3a;
+      --border2: #2a2a4a;
+      --border3: #3a3a5a;
+      --text: #e8e8f8;
+      --muted: #5a5a8a;
+      --muted2: #7a7aaa;
+      --muted3: #9a9aba;
+      --accent: #6c63ff;
+      --accent2: #a89cff;
+      --accent3: #c8c0ff;
+      --red: #ff3a3a;
+      --red2: #ff6a6a;
+      --red3: #ff9a9a;
+      --green: #39ff8a;
+      --green2: #20dd70;
+      --green3: #10aa50;
+      --gold: #ffcc00;
+      --gold2: #ffaa00;
+      --gold3: #ff8800;
+      --orange: #ff6b35;
+      --orange2: #ff8c5a;
+      --blue: #38bdf8;
+      --blue2: #7dd3fc;
+      --pink: #f472b6;
+      --pink2: #f9a8d4;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg: #f0f0f8;
+      --bg2: #e4e4f0;
+      --bg3: #d8d8ec;
+      --bg4: #ccccdf;
+      --bg5: #c0c0d2;
+      --border: #c0c0d8;
+      --border2: #b0b0c8;
+      --border3: #a0a0b8;
+      --text: #1a1a2e;
+      --muted: #6060a0;
+      --muted2: #5050808;
+      --muted3: #4040708;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Barlow', sans-serif;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    ::-webkit-scrollbar {
+      width: 2px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 2px;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ═══════════ HEADER ═══════════ */
+    .hdr {
+      background: linear-gradient(180deg, rgba(13, 13, 26, 0.98) 0%, rgba(8, 8, 16, 0.95) 100%);
+      padding: calc(var(--safe-top)+8px) 12px 9px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+    }
+
+    .hdr::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.4;
+    }
+
+    .hdr-row1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .logo-block {}
+
+    .logo {
+      font-family: 'Bebas Neue';
+      font-size: 26px;
+      letter-spacing: 5px;
+      line-height: 1;
+      background: linear-gradient(135deg, #6c63ff 0%, #a89cff 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo-sub {
+      font-size: 8px;
+      color: var(--muted);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .hdr-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .streak-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #ff6b35, #dc2626);
+      border-radius: 20px;
+      padding: 5px 10px;
+      box-shadow: 0 0 16px rgba(255, 107, 53, 0.5);
+      transition: all 0.3s;
+    }
+
+    .streak-badge.dead {
+      background: var(--bg3);
+      box-shadow: none;
+    }
+
+    .streak-badge.cracked {
+      background: linear-gradient(135deg, #4a1010, #1a0505);
+      border: 1px solid var(--red);
+      box-shadow: 0 0 10px rgba(255, 58, 58, 0.4);
+      animation: crackPulse 1.5s infinite;
+    }
+
+    @keyframes crackPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 10px rgba(255, 58, 58, 0.4);
+      }
+
+      50% {
+        box-shadow: 0 0 20px rgba(255, 58, 58, 0.7);
+      }
+    }
+
+    .streak-fire {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .streak-num {
+      font-family: 'Bebas Neue';
+      font-size: 18px;
+      letter-spacing: 1px;
+      line-height: 1;
+      color: #fff;
+    }
+
+    .streak-lbl {
+      font-size: 7px;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .shield-count {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 2px 6px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .hdr-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+
+    .hdr-btn:active {
+      transform: scale(0.88);
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mnbtn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--muted2);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s;
+    }
+
+    .mnbtn:active {
+      transform: scale(0.85);
+    }
+
+    .month-title {
+      flex: 1;
+      text-align: center;
+      font-family: 'Bebas Neue';
+      font-size: 15px;
+      letter-spacing: 3px;
+      color: var(--accent2);
+    }
+
+    .add-period-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 7px;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 5px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .add-period-btn:active {
+      transform: scale(0.93);
+    }
+
+    .xp-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .lvl-pill {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--accent2);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .xp-track {
+      flex: 1;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .xp-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), #c084fc, var(--pink));
+      transition: width 0.6s ease;
+      position: relative;
+    }
+
+    .xp-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 6px;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 0 2px 2px 0;
+      animation: xpShine 2s infinite;
+    }
+
+    @keyframes xpShine {
+
+      0%,
+      100% {
+        opacity: 0;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    .xp-lbl {
+      font-size: 8px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ═══════════ TABBAR ═══════════ */
+    .tabbar {
+      display: flex;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bot);
+      flex-shrink: 0;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 8px 0;
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-size: 7px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+    }
+
+    .tab.active {
+      color: var(--accent);
+    }
+
+    .tab-ico {
+      font-size: 16px;
+    }
+
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 25%;
+      right: 25%;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 0 0 2px 2px;
+    }
+
+    /* ═══════════ ONBOARDING ═══════════ */
+    .onboard-ov {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: var(--bg);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      padding: calc(var(--safe-top)+16px) 20px calc(var(--safe-bot)+20px);
+    }
+
+    .ob-step {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .ob-step.active {
+      display: flex;
+    }
+
+    .ob-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .ob-title {
+      font-family: 'Bebas Neue';
+      font-size: 32px;
+      letter-spacing: 3px;
+      color: var(--accent2);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .ob-sub {
+      font-size: 13px;
+      color: var(--muted2);
+      text-align: center;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .ob-input {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: 'Barlow', sans-serif;
+      padding: 14px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .ob-input:focus {
+      border-color: var(--accent);
+    }
+
+    .ob-ta {
+      min-height: 80px;
+      resize: none;
+    }
+
+    .ob-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'Bebas Neue';
+      font-size: 20px;
+      letter-spacing: 3px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .ob-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ob-skip {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .ob-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .ob-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border2);
+    }
+
+    .ob-dot.active {
+      background: var(--accent);
+      width: 18px;
+      border-radius: 3px;
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .av-opt {
+      background: var(--bg3);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .av-opt.selected {
+      border-color: var(--accent);
+    }
+
+    .av-opt:active {
+      transform: scale(0.94);
+    }
+
+    .av-emoji {
+      font-size: 28px;
+    }
+
+    .av-label {
+      font-size: 8px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* ═══════════ WHY BANNER ═══════════ */
+    .why-banner {
+      margin: 8px 12px 4px;
+      background: linear-gradient(135deg, rgba(108, 99, 255, 0.1), rgba(168, 156, 255, 0.05));
+      border-radius: 10px;
+      padding: 9px 12px;
+      border: 1px solid rgba(108, 99, 255, 0.2);
+    }
+
+    .why-label {
+      font-size: 8px;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .why-text {
+      font-size: 12px;
+      color: var(--muted3);
+      font-style: italic;
+      line-height: 1.4;
+    }
+
+    /* ═══════════ AVATAR DISPLAY ═══════════ */
+    .avatar-display {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 12px 4px;
+      background: var(--bg2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+    }
+
+    .av-char {
+      font-size: 32px;
+      position: relative;
+    }
+
+    .av-level-ring {
+      position: absolute;
+      bottom: -2px;
+      right: -4px;
+      background: var(--accent);
+      border-radius: 6px;
+      padding: 0 4px;
+      font-size: 7px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .av-info {
+      flex: 1;
+    }
+
+    .av-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .av-title {
+      font-size: 9px;
+      color: var(--accent2);
+    }
+
+    .av-progress {
+      font-size: 8px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .challenge-pill {
+      margin-left: auto;
+      background: linear-gradient(135deg, rgba(255, 204, 0, 0.15), rgba(255, 136, 0, 0.1));
+      border: 1px solid rgba(255, 204, 0, 0.3);
+      border-radius: 8px;
+      padding: 5px 8px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .cp-label {
+      font-size: 7px;
+      color: var(--gold);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .cp-val {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gold2);
+    }
+
+    /* ═══════════ DAILY QUOTE ═══════════ */
+    .dq-card {
+      margin: 4px 12px 6px;
+      background: var(--bg2);
+      border-radius: 10px;
+      padding: 9px 12px;
+      border-left: 3px solid var(--accent);
+      border: 1px solid var(--border);
+      border-left-width: 3px;
+      border-left-color: var(--accent);
+    }
+
+    .dq-text {
+      font-size: 11px;
+      color: var(--muted3);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    .dq-author {
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* ═══════════ TODAY BANNER ═══════════ */
+    .today-banner {
+      margin: 4px 12px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, rgba(26, 22, 64, 0.9), rgba(13, 13, 37, 0.9));
+      border: 1px solid var(--accent);
+      cursor: pointer;
+      transition: transform 0.12s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .today-banner:active {
+      transform: scale(0.98);
+    }
+
+    .today-lbl {
+      font-size: 8px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .today-val {
+      font-family: 'Bebas Neue';
+      font-size: 19px;
+      letter-spacing: 1px;
+      color: var(--accent2);
+    }
+
+    .today-xp {
+      font-size: 8px;
+      color: var(--gold);
+    }
+
+    .live-tag {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-size: 6px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-left: 4px;
+      vertical-align: middle;
+      animation: livePulse 1.5s infinite;
+    }
+
+    @keyframes livePulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .diff-badge {
+      display: inline-block;
+      border-radius: 4px;
+      font-size: 7px;
+      font-weight: 700;
+      padding: 1px 5px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .diff-easy {
+      background: rgba(57, 255, 138, 0.2);
+      color: var(--green);
+      border: 1px solid rgba(57, 255, 138, 0.3);
+    }
+
+    .diff-hard {
+      background: rgba(255, 204, 0, 0.2);
+      color: var(--gold);
+      border: 1px solid rgba(255, 204, 0, 0.3);
+    }
+
+    .diff-brutal {
+      background: rgba(255, 58, 58, 0.2);
+      color: var(--red2);
+      border: 1px solid rgba(255, 58, 58, 0.3);
+    }
+
+    /* ═══════════ HEATMAP ═══════════ */
+    .heatmap-wrap {
+      margin: 4px 12px 8px;
+    }
+
+    .heatmap-title {
+      font-family: 'Bebas Neue';
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+
+    .hm-cell {
+      aspect-ratio: 1;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: transform 0.1s;
+      position: relative;
+    }
+
+    .hm-cell:active {
+      transform: scale(0.85);
+    }
+
+    .hm-cell.today-ring {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .hm-legend {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 5px;
+      justify-content: flex-end;
+    }
+
+    .hm-leg-cell {
+      width: 8px;
+      height: 8px;
+      border-radius: 1px;
+    }
+
+    .hm-leg-label {
+      font-size: 7px;
+      color: var(--muted);
+    }
+
+    /* ═══════════ DAY GRID (compact) ═══════════ */
+    .day-grid-section {
+      margin: 0 12px 8px;
+    }
+
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .dc {
+      border-radius: 7px;
+      padding: 5px 2px;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      position: relative;
+      transition: transform 0.1s;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .dc:active {
+      transform: scale(0.88);
+    }
+
+    .dc.today {
+      border-color: var(--accent);
+      box-shadow: 0 0 8px rgba(108, 99, 255, 0.4);
+    }
+
+    .dc.perfect {
+      background: linear-gradient(135deg, #0a2e1a, #0a1f12);
+      border-color: #2a8a4a;
+    }
+
+    .dc.good {
+      background: linear-gradient(135deg, #0d1a35, #080d20);
+    }
+
+    .dc.started {
+      background: #0d0d20;
+    }
+
+    .dc.missed {
+      opacity: 0.3;
+    }
+
+    .dc.selected {
+      border-color: var(--accent2);
+      background: rgba(108, 99, 255, 0.15);
+    }
+
+    .dc.nnfail {
+      border-color: var(--red) !important;
+      box-shadow: 0 0 5px rgba(255, 58, 58, 0.3) !important;
+    }
+
+    .dc-num {
+      font-size: 7px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .dc-ico {
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    .dc-bar {
+      height: 2px;
+      border-radius: 1px;
+      background: var(--border);
+      margin-top: 2px;
+      overflow: hidden;
+    }
+
+    .dc-fill {
+      height: 100%;
+      border-radius: 1px;
+      transition: width 0.3s;
+    }
+
+    .dc-xp {
+      font-size: 6px;
+      color: var(--gold);
+      margin-top: 1px;
+    }
+
+    .today-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .skull-flag {
+      position: absolute;
+      top: 0;
+      left: 1px;
+      font-size: 6px;
+    }
+
+    .diff-dot {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+    }
+
+    /* ═══════════ DAY DETAIL ═══════════ */
+    .day-detail {
+      background: var(--bg2);
+      border-radius: 14px;
+      margin: 0 12px 10px;
+      border: 1px solid var(--border2);
+      overflow: hidden;
+      animation: slideUp 0.22s ease;
+    }
+
+    .dd-hdr {
+      padding: 10px 12px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dd-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 4px;
+    }
+
+    .dd-title {
+      font-family: 'Bebas Neue';
+      font-size: 18px;
+      letter-spacing: 2px;
+      color: var(--accent2);
+    }
+
+    .dd-meta {
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .dd-right {
+      text-align: right;
+    }
+
+    .dd-mood {
+      font-size: 9px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .dd-suf {
+      font-size: 8px;
+      color: var(--muted);
+    }
+
+    .dd-prog {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .dd-prog-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.4s;
+    }
+
+    .dd-nnc {
+      margin: 6px 12px 0;
+      background: rgba(255, 58, 58, 0.07);
+      border: 1px solid rgba(255, 58, 58, 0.2);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 9px;
+      color: var(--red2);
+    }
+
+    .dd-diff-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      margin: 6px 12px 0;
+    }
+
+    .dd-diff-label {
+      font-size: 9px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .diff-btn {
+      padding: 4px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .diff-btn.easy.active {
+      background: rgba(57, 255, 138, 0.15);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .diff-btn.hard.active {
+      background: rgba(255, 204, 0, 0.15);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .diff-btn.brutal.active {
+      background: rgba(255, 58, 58, 0.15);
+      border-color: var(--red);
+      color: var(--red2);
+    }
+
+    .diff-btn:active {
+      transform: scale(0.94);
+    }
+
+    .dd-challenge-complete {
+      margin: 6px 12px 0;
+      background: rgba(255, 204, 0, 0.08);
+      border: 1px solid rgba(255, 204, 0, 0.25);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 9px;
+      color: var(--gold);
+    }
+
+    .habits-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 8px 12px 10px;
+    }
+
+    .hbt {
+      padding: 9px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.1s;
+      -webkit-user-select: none;
+      user-select: none;
+      text-align: left;
+    }
+
+    .hbt:active {
+      transform: scale(0.93);
+    }
+
+    .hbt.done {
+      border-color: var(--h-col);
+      background: rgba(var(--h-rgb), 0.1);
+      color: var(--h-col);
+    }
+
+    .hbt.nncol {
+      border-color: rgba(255, 58, 58, 0.35);
+    }
+
+    .hbt.nncol.done {
+      border-color: var(--h-col);
+    }
+
+    .hbt-ico {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .hbt-info {
+      flex: 1;
+    }
+
+    .hbt-name {
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .hbt-xp {
+      font-size: 7px;
+      opacity: 0.55;
+    }
+
+    .hbt-nn {
+      font-size: 7px;
+      color: var(--red2);
+      font-weight: 700;
+    }
+
+    .hbt-chk {
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .dd-actions {
+      display: flex;
+      gap: 6px;
+      padding: 0 12px 10px;
+    }
+
+    .dd-action-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--muted2);
+      letter-spacing: 0.5px;
+      transition: all 0.12s;
+    }
+
+    .dd-action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .dd-action-btn.red {
+      background: rgba(255, 58, 58, 0.06);
+      border-color: rgba(255, 58, 58, 0.2);
+      color: var(--red2);
+    }
+
+    .dd-action-btn.gold {
+      background: rgba(255, 204, 0, 0.06);
+      border-color: rgba(255, 204, 0, 0.2);
+      color: var(--gold);
+    }
+
+    .dd-note-wrap {
+      padding: 0 12px 10px;
+    }
+
+    .dd-note-input {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 11px;
+      font-family: 'Barlow', sans-serif;
+      padding: 9px;
+      resize: none;
+      outline: none;
+      min-height: 52px;
+      max-height: 80px;
+    }
+
+    .dd-note-input:focus {
+      border-color: var(--accent);
+    }
+
+    .dd-note-saved {
+      font-size: 8px;
+      color: var(--green);
+      margin-top: 2px;
+    }
+
+    /* ═══════════ PREDICTION BANNER ═══════════ */
+    .prediction {
+      margin: 4px 12px 8px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(125, 211, 252, 0.04));
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .pred-title {
+      font-family: 'Bebas Neue';
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--blue);
+      margin-bottom: 3px;
+    }
+
+    .pred-text {
+      font-size: 10px;
+      color: var(--muted3);
+      line-height: 1.5;
+    }
+
+    /* ═══════════ STATS ═══════════ */
+    .goggins-wall {
+      margin: 10px 12px 8px;
+      background: linear-gradient(135deg, #1a1640, #0d0d25);
+      border-radius: 13px;
+      padding: 12px;
+      border: 1px solid var(--border2);
+    }
+
+    .gw-title {
+      font-family: 'Bebas Neue';
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--red2);
+      margin-bottom: 10px;
+    }
+
+    .gw-compare {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .gw-week {
+      background: var(--bg3);
+      border-radius: 9px;
+      padding: 9px;
+      text-align: center;
+    }
+
+    .gw-wl {
+      font-size: 7px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .gw-wv {
+      font-family: 'Bebas Neue';
+      font-size: 24px;
+    }
+
+    .gw-vs {
+      font-family: 'Bebas Neue';
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .lie-det {
+      margin: 0 12px 8px;
+      background: linear-gradient(135deg, #1a0a00, #0d0d20);
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid rgba(255, 107, 53, 0.3);
+    }
+
+    .ld-title {
+      font-family: 'Bebas Neue';
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--orange);
+      margin-bottom: 6px;
+    }
+
+    .ld-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ld-num {
+      font-family: 'Bebas Neue';
+      font-size: 42px;
+      line-height: 1;
+    }
+
+    .ld-desc {
+      font-size: 9px;
+      color: var(--muted2);
+      line-height: 1.5;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      padding: 0 12px 8px;
+    }
+
+    .sc {
+      background: var(--bg2);
+      border-radius: 11px;
+      padding: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .sc-lbl {
+      font-size: 7px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
+
+    .sc-val {
+      font-family: 'Bebas Neue';
+      font-size: 24px;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .sc-sub {
+      font-size: 7px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .weak-spot {
+      margin: 0 12px 8px;
+      background: rgba(255, 58, 58, 0.04);
+      border-radius: 11px;
+      padding: 11px;
+      border: 1px solid rgba(255, 58, 58, 0.15);
+    }
+
+    .ws-title {
+      font-family: 'Bebas Neue';
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--red2);
+      margin-bottom: 5px;
+    }
+
+    .hbkd {
+      margin: 0 12px 8px;
+      background: var(--bg2);
+      border-radius: 11px;
+      padding: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .hb-row {
+      margin-bottom: 7px;
+    }
+
+    .hb-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      margin-bottom: 2px;
+    }
+
+    .hb-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .hb-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.6s;
+    }
+
+    .aar-trig {
+      margin: 0 12px 8px;
+      background: linear-gradient(135deg, #1a1200, #0d0d20);
+      border-radius: 11px;
+      padding: 11px;
+      border: 1px solid rgba(255, 204, 0, 0.25);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .aar-trig:active {
+      transform: scale(0.98);
+    }
+
+    .aar-trig-title {
+      font-family: 'Bebas Neue';
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: var(--gold);
+    }
+
+    .aar-trig-sub {
+      font-size: 8px;
+      color: var(--muted);
+    }
+
+    .diff-chart {
+      margin: 0 12px 8px;
+      background: var(--bg2);
+      border-radius: 11px;
+      padding: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .dc-title {
+      font-family: 'Bebas Neue';
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .diff-bars {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      height: 50px;
+    }
+
+    .diff-bar-wrap {
+      flex: 1;
+      text-align: center;
+    }
+
+    .diff-bar-inner {
+      border-radius: 3px 3px 0 0;
+      transition: height 0.5s;
+      min-height: 2px;
+    }
+
+    .diff-bar-label {
+      font-size: 7px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .diff-bar-count {
+      font-size: 8px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    /* ═══════════ WAR LOG ═══════════ */
+    .war-section {
+      margin: 10px 12px 8px;
+      background: var(--bg2);
+      border-radius: 11px;
+      padding: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .pl-entry {
+      border-left: 2px solid var(--red);
+      padding: 5px 8px;
+      margin-bottom: 6px;
+      background: rgba(255, 58, 58, 0.03);
+      border-radius: 0 5px 5px 0;
+    }
+
+    .pl-date {
+      font-size: 7px;
+      color: var(--muted);
+      margin-bottom: 1px;
+    }
+
+    .pl-text {
+      font-size: 10px;
+      color: var(--muted2);
+      font-style: italic;
+    }
+
+    .mirror-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+    }
+
+    .aar-entry {
+      background: var(--bg3);
+      border-radius: 7px;
+      padding: 8px;
+      margin-bottom: 6px;
+    }
+
+    .aar-entry-title {
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--accent2);
+      margin-bottom: 3px;
+    }
+
+    .aar-scores {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .aar-badge {
+      background: var(--bg4);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 8px;
+      color: var(--text);
+    }
+
+    /* ═══════════ BADGES ═══════════ */
+    .badges-hdr {
+      padding: 10px 12px 6px;
+    }
+
+    .badges-title {
+      font-family: 'Bebas Neue';
+      font-size: 20px;
+      letter-spacing: 3px;
+      color: var(--accent);
+    }
+
+    .badges-sub {
+      font-size: 8px;
+      color: var(--muted);
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      padding: 0 12px 8px;
+    }
+
+    .bc {
+      background: var(--bg2);
+      border-radius: 11px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .bc.unlocked {
+      border-color: #4f46e5;
+      background: linear-gradient(135deg, rgba(26, 22, 64, 0.8), var(--bg2));
+    }
+
+    .bc-ico {
+      font-size: 24px;
+      filter: grayscale(1) opacity(0.3);
+    }
+
+    .bc.unlocked .bc-ico {
+      filter: none;
+    }
+
+    .bc-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .bc.unlocked .bc-name {
+      color: var(--accent2);
+    }
+
+    .bc-desc {
+      font-size: 8px;
+      color: #3a3a5a;
+      margin-top: 1px;
+    }
+
+    .bc-tag {
+      font-size: 7px;
+      color: var(--green);
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .contract-section {
+      margin: 0 12px 8px;
+      background: linear-gradient(135deg, #1a1640, #0d0d25);
+      border-radius: 11px;
+      padding: 11px;
+      border: 1px solid var(--accent);
+    }
+
+    .cs-title {
+      font-family: 'Bebas Neue';
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: var(--accent2);
+      margin-bottom: 4px;
+    }
+
+    .cs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cs-row:last-child {
+      border-bottom: none;
+    }
+
+    .cs-toggle {
+      width: 36px;
+      height: 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: var(--bg3);
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .cs-toggle.on {
+      background: var(--accent);
+    }
+
+    .cs-toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+
+    .cs-toggle.on::after {
+      transform: translateX(16px);
+    }
+
+    /* ═══════════ SETTINGS ═══════════ */
+    .settings-section {
+      margin: 10px 12px 8px;
+      background: var(--bg2);
+      border-radius: 11px;
+      padding: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .settings-title {
+      font-family: 'Bebas Neue';
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .setting-sub {
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .setting-input {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 7px;
+      color: var(--text);
+      font-size: 12px;
+      padding: 6px 10px;
+      outline: none;
+      width: 80px;
+      text-align: center;
+    }
+
+    .quotes-list {
+      margin-top: 8px;
+    }
+
+    .quote-entry {
+      background: var(--bg3);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .quote-text {
+      flex: 1;
+      font-size: 11px;
+      color: var(--muted2);
+      font-style: italic;
+    }
+
+    .quote-del {
+      background: none;
+      border: none;
+      color: var(--red2);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+
+    .add-quote-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .add-quote-input {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 11px;
+      font-family: 'Barlow', sans-serif;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .add-quote-input:focus {
+      border-color: var(--accent);
+    }
+
+    .add-quote-btn {
+      padding: 8px 12px;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .habits-manage {
+      margin: 0 12px 8px;
+      background: var(--bg2);
+      border-radius: 11px;
+      padding: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .habit-entry {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .habit-entry:last-child {
+      border-bottom: none;
+    }
+
+    .habit-entry-ico {
+      font-size: 20px;
+    }
+
+    .habit-entry-info {
+      flex: 1;
+    }
+
+    .habit-entry-name {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .habit-entry-xp {
+      font-size: 8px;
+      color: var(--muted);
+    }
+
+    .habit-del-btn {
+      background: rgba(255, 58, 58, 0.1);
+      border: 1px solid rgba(255, 58, 58, 0.2);
+      color: var(--red2);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .add-habit-sheet {
+      background: var(--bg2);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 14px;
+      padding-bottom: calc(16px + var(--safe-bot));
+      width: 100%;
+      border-top: 1px solid var(--border2);
+      animation: slideUp 0.3s ease;
+    }
+
+    .ah-title {
+      font-family: 'Bebas Neue';
+      font-size: 20px;
+      letter-spacing: 2px;
+      color: var(--accent2);
+      margin-bottom: 12px;
+    }
+
+    .ah-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ah-input {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 10px;
+      outline: none;
+      font-family: 'Barlow', sans-serif;
+    }
+
+    .ah-input:focus {
+      border-color: var(--accent);
+    }
+
+    .emoji-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .ep-btn {
+      font-size: 24px;
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      background: var(--bg3);
+    }
+
+    .ep-btn.selected {
+      border-color: var(--accent);
+    }
+
+    .xp-options {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .xp-opt {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .xp-opt.selected {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ═══════════ OVERLAYS ═══════════ */
+    .mirror-ov {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(8, 8, 16, 0.97);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .mirror-skull {
+      font-size: 56px;
+      margin-bottom: 12px;
+      animation: pulse 2s infinite;
+    }
+
+    .mirror-title {
+      font-family: 'Bebas Neue';
+      font-size: 28px;
+      letter-spacing: 4px;
+      color: var(--red2);
+      text-align: center;
+      margin-bottom: 5px;
+    }
+
+    .mirror-sub {
+      font-size: 11px;
+      color: var(--muted2);
+      text-align: center;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .mirror-q {
+      font-family: 'Barlow Condensed';
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      margin-bottom: 20px;
+      line-height: 1.4;
+      padding: 0 8px;
+    }
+
+    .mirror-btns {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .mirror-yes {
+      flex: 1;
+      padding: 14px;
+      background: linear-gradient(135deg, #166534, #14532d);
+      border: 1px solid var(--green3);
+      border-radius: 12px;
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .mirror-no {
+      flex: 1;
+      padding: 14px;
+      background: linear-gradient(135deg, #7f1d1d, #450a0a);
+      border: 1px solid var(--red);
+      border-radius: 12px;
+      color: var(--red2);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .mirror-yes:active,
+    .mirror-no:active {
+      transform: scale(0.96);
+    }
+
+    .callout-ov {
+      position: fixed;
+      inset: 0;
+      z-index: 190;
+      background: linear-gradient(180deg, #1a0000, #080810);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .callout-fire {
+      font-size: 48px;
+      margin-bottom: 8px;
+    }
+
+    .callout-title {
+      font-family: 'Bebas Neue';
+      font-size: 30px;
+      letter-spacing: 3px;
+      color: var(--red);
+      margin-bottom: 8px;
+    }
+
+    .callout-msg {
+      font-size: 12px;
+      color: var(--muted2);
+      line-height: 1.7;
+      margin-bottom: 5px;
+    }
+
+    .callout-habit {
+      font-family: 'Barlow Condensed';
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--red2);
+      margin-bottom: 18px;
+    }
+
+    .callout-dismiss {
+      padding: 12px 24px;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      color: var(--muted2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .modal-ov {
+      position: fixed;
+      inset: 0;
+      z-index: 180;
+      background: rgba(8, 8, 16, 0.92);
+      display: flex;
+      align-items: flex-end;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-sheet {
+      background: var(--bg2);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 14px;
+      padding-bottom: calc(16px + var(--safe-bot));
+      width: 100%;
+      border-top: 1px solid var(--border2);
+      animation: slideUp 0.3s ease;
+    }
+
+    .modal-title {
+      font-family: 'Bebas Neue';
+      font-size: 19px;
+      letter-spacing: 2px;
+      color: var(--red2);
+      margin-bottom: 3px;
+    }
+
+    .modal-sub {
+      font-size: 9px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .modal-ta {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 12px;
+      font-family: 'Barlow', sans-serif;
+      padding: 10px;
+      resize: none;
+      outline: none;
+      min-height: 80px;
+    }
+
+    .modal-ta:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .modal-submit {
+      flex: 1;
+      padding: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 9px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-cancel {
+      padding: 11px 16px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--muted2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .aar-sheet {
+      background: var(--bg2);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 14px;
+      padding-bottom: calc(16px + var(--safe-bot));
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-top: 1px solid var(--border2);
+      animation: slideUp 0.3s ease;
+    }
+
+    .aar-title {
+      font-family: 'Bebas Neue';
+      font-size: 20px;
+      letter-spacing: 2px;
+      color: var(--gold);
+    }
+
+    .aar-slider-row {
+      margin-bottom: 12px;
+    }
+
+    .aar-sl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .aar-sl-label span:last-child {
+      color: var(--accent2);
+      font-family: 'Bebas Neue';
+      font-size: 16px;
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .addmonth-sheet {
+      background: var(--bg2);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 14px;
+      padding-bottom: calc(16px + var(--safe-bot));
+      width: 100%;
+      border-top: 1px solid var(--border2);
+      animation: slideUp 0.3s ease;
+    }
+
+    .am-title {
+      font-family: 'Bebas Neue';
+      font-size: 19px;
+      letter-spacing: 2px;
+      color: var(--accent2);
+      margin-bottom: 12px;
+    }
+
+    .am-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .am-select {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 10px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .am-submit {
+      padding: 11px 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 9px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .share-card-wrap {
+      margin: 0 12px 8px;
+    }
+
+    .share-btn {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(135deg, rgba(108, 99, 255, 0.2), rgba(168, 156, 255, 0.1));
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      color: var(--accent2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .share-btn:active {
+      transform: scale(0.98);
+    }
+
+    .notif-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notif-time {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 7px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 6px 10px;
+      outline: none;
+      width: 100px;
+    }
+
+    .notif-btn {
+      padding: 7px 12px;
+      background: var(--accent);
+      border: none;
+      border-radius: 7px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .notif-status {
+      font-size: 9px;
+      color: var(--green);
+      margin-top: 4px;
+    }
+
+    /* ═══════════ EFFECTS ═══════════ */
+    .xp-pop {
+      position: fixed;
+      top: 35%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--gold);
+      font-family: 'Bebas Neue';
+      text-shadow: 0 0 16px var(--gold);
+      pointer-events: none;
+      z-index: 9999;
+      letter-spacing: 2px;
+      animation: xpFloat 1.2s ease forwards;
+    }
+
+    @keyframes xpFloat {
+      0% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+
+      60% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(-45px) scale(1.4);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-70px) scale(0.9);
+      }
+    }
+
+    .lvlup-ov {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: rgba(8, 8, 16, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .lvlup-shine {
+      font-size: 72px;
+      animation: spinSlow 2s linear infinite;
+      margin-bottom: 12px;
+    }
+
+    @keyframes spinSlow {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .lvlup-title {
+      font-family: 'Bebas Neue';
+      font-size: 42px;
+      letter-spacing: 5px;
+      background: linear-gradient(135deg, var(--gold), var(--gold2), var(--orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .lvlup-sub {
+      font-size: 14px;
+      color: var(--muted2);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .lvlup-newlvl {
+      font-family: 'Bebas Neue';
+      font-size: 28px;
+      letter-spacing: 3px;
+      color: var(--accent2);
+    }
+
+    .lvlup-dismiss {
+      padding: 14px 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+
+    .confetti-wrap {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      overflow: hidden;
+    }
+
+    .confetto {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(110vh) rotate(900deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.1);
+      }
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      15%,
+      45%,
+      75% {
+        transform: translateX(-5px);
+      }
+
+      30%,
+      60%,
+      90% {
+        transform: translateX(5px);
+      }
+    }
+
+    .shake {
+      animation: shake 0.45s ease;
+    }
+
+    .fr-box {
+      margin: 0 12px 10px;
+      background: linear-gradient(135deg, #1a0800, #0d0d20);
+      border-radius: 11px;
+      padding: 11px;
+      border: 1px solid rgba(255, 107, 53, 0.3);
+    }
+
+    .fr-title {
+      font-family: 'Bebas Neue';
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--orange);
+      margin-bottom: 4px;
+    }
+
+    .fr-text {
+      font-size: 9px;
+      color: var(--muted2);
+      line-height: 1.6;
+    }
+
+    /* ═══════════ INSTALL BANNER ═══════════ */
+    .install-banner {
+      position: fixed;
+      bottom: 60px;
+      left: 12px;
+      right: 12px;
+      z-index: 250;
+      background: linear-gradient(135deg, rgba(26, 22, 64, 0.97), rgba(13, 13, 37, 0.97));
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 16px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 30px rgba(108, 99, 255, 0.3), 0 10px 40px rgba(0, 0, 0, 0.5);
+      animation: slideUp 0.4s ease;
+    }
+
+    .install-banner-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .install-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .install-info {
+      flex: 1;
+    }
+
+    .install-title {
+      font-family: 'Bebas Neue';
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: var(--accent2);
+    }
+
+    .install-sub {
+      font-size: 10px;
+      color: var(--muted2);
+      line-height: 1.5;
+      margin-top: 2px;
+    }
+
+    .install-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .install-btn {
+      flex: 1;
+      padding: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'Bebas Neue';
+      font-size: 14px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .install-btn:active {
+      transform: scale(0.96);
+    }
+
+    .install-dismiss {
+      padding: 11px 16px;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      color: var(--muted2);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .install-dismiss:active {
+      transform: scale(0.96);
+    }
+
+    .ios-steps {
+      margin-top: 10px;
+      padding: 10px;
+      background: rgba(108, 99, 255, 0.1);
+      border-radius: 10px;
+    }
+
+    .ios-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted3);
+      padding: 4px 0;
+    }
+
+    .ios-step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <div class="hdr" id="hdr">
+      <div class="hdr-row1">
+        <div class="logo-block">
+          <div class="logo">GRIND MODE</div>
+          <div class="logo-sub">NO DAYS OFF</div>
+        </div>
+        <div class="hdr-controls">
+          <div class="streak-badge dead" id="streak-badge">
+            <div class="streak-fire" id="streak-fire">🔥</div>
+            <div>
+              <div class="streak-num" id="streak-num">0</div>
+              <div class="streak-lbl">STREAK</div>
+            </div>
+          </div>
+          <button class="hdr-btn" onclick="switchTab('settings')" title="Settings">⚙️</button>
+          <button class="hdr-btn" onclick="toggleTheme()" id="theme-btn" title="Toggle theme">🌙</button>
+        </div>
+      </div>
+      <div class="month-nav">
+        <button class="mnbtn" onclick="prevMonth()">‹</button>
+        <div class="month-title" id="month-title">MARCH 2026</div>
+        <button class="mnbtn" onclick="nextMonth()">›</button>
+        <button class="add-period-btn" onclick="showAddMonth()">+ PERIOD</button>
+      </div>
+      <div class="xp-row">
+        <div class="lvl-pill" id="lvl-pill">LVL 1 · ROOKIE</div>
+        <div class="xp-track">
+          <div class="xp-fill" id="xp-fill" style="width:0%"></div>
+        </div>
+        <div class="xp-lbl" id="xp-lbl">0 XP</div>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+    <div class="tabbar">
+      <button class="tab active" id="tab-tracker" onclick="switchTab('tracker')"><span
+          class="tab-ico">📅</span>TRACKER</button>
+      <button class="tab" id="tab-stats" onclick="switchTab('stats')"><span class="tab-ico">📊</span>STATS</button>
+      <button class="tab" id="tab-war" onclick="switchTab('war')"><span class="tab-ico">⚔️</span>WAR</button>
+      <button class="tab" id="tab-badges" onclick="switchTab('badges')"><span class="tab-ico">🏆</span>BADGES</button>
+      <button class="tab" id="tab-settings" onclick="switchTab('settings')"><span
+          class="tab-ico">⚙️</span>SETUP</button>
+    </div>
+  </div>
+
+  <script>
+    /* ═══════════════════════════════════════════
+       CONSTANTS
+    ═══════════════════════════════════════════ */
+    const DEFAULT_HABITS = [
+      { id: "eat_clean", label: "Eat Clean", icon: "🥗", xp: 15, col: "#4ade80", rgb: "74,222,128", builtin: true },
+      { id: "workout", label: "Workout", icon: "💪", xp: 20, col: "#f97316", rgb: "249,115,22", builtin: true },
+      { id: "web_dev", label: "Web Dev", icon: "💻", xp: 25, col: "#60a5fa", rgb: "96,165,250", builtin: true },
+      { id: "dsa", label: "DSA", icon: "🧠", xp: 25, col: "#a78bfa", rgb: "167,139,250", builtin: true },
+      { id: "ginger_night", label: "Ginger Night", icon: "🫚", xp: 10, col: "#facc15", rgb: "250,204,21", builtin: true },
+      { id: "english", label: "English", icon: "📚", xp: 15, col: "#fb7185", rgb: "251,113,133", builtin: true },
+      { id: "jaw_exercise", label: "Jaw Exercise", icon: "😤", xp: 10, col: "#34d399", rgb: "52,211,153", builtin: true },
+      { id: "eat_leaf", label: "Eat Leaf", icon: "🥬", xp: 10, col: "#86efac", rgb: "134,239,172", builtin: true },
+      { id: "post_daily", label: "Post Daily", icon: "📲", xp: 20, col: "#f472b6", rgb: "244,114,182", builtin: true },
+    ];
+
+    const HABIT_COLORS = [
+      { col: "#4ade80", rgb: "74,222,128" }, { col: "#f97316", rgb: "249,115,22" }, { col: "#60a5fa", rgb: "96,165,250" },
+      { col: "#a78bfa", rgb: "167,139,250" }, { col: "#facc15", rgb: "250,204,21" }, { col: "#fb7185", rgb: "251,113,133" },
+      { col: "#34d399", rgb: "52,211,153" }, { col: "#f472b6", rgb: "244,114,182" }, { col: "#38bdf8", rgb: "56,189,248" },
+      { col: "#e879f9", rgb: "232,121,249" }, { col: "#fbbf24", rgb: "251,191,36" }, { col: "#a3e635", rgb: "163,230,53" },
+    ];
+
+    const LEVELS = [
+      { l: 1, title: "Rookie", avatar: "😤", min: 0, max: 500 },
+      { l: 2, title: "Apprentice", avatar: "🏋️", min: 500, max: 1200 },
+      { l: 3, title: "Grinder", avatar: "⚔️", min: 1200, max: 2500 },
+      { l: 4, title: "Warrior", avatar: "🛡️", min: 2500, max: 4500 },
+      { l: 5, title: "Champion", avatar: "👊", min: 4500, max: 7000 },
+      { l: 6, title: "Legend", avatar: "🔥", min: 7000, max: 10000 },
+      { l: 7, title: "God Mode", avatar: "⚡", min: 10000, max: 99999 },
+    ];
+
+    const BADGES = [
+      { id: "first_blood", icon: "🩸", label: "First Blood", desc: "Complete first day", cond: s => s.totalDays >= 1 },
+      { id: "week_war", icon: "⚔️", label: "Week Warrior", desc: "7-day streak", cond: s => s.maxStreak >= 7 },
+      { id: "half_month", icon: "🌓", label: "Half Month", desc: "15-day streak", cond: s => s.maxStreak >= 15 },
+      { id: "legend_30", icon: "👑", label: "30 Day Legend", desc: "30 consecutive days", cond: s => s.maxStreak >= 30 },
+      { id: "perfect", icon: "⭐", label: "Perfect Day", desc: "100% habits in one day", cond: s => s.perfectDays >= 1 },
+      { id: "xp_500", icon: "💎", label: "XP Hunter", desc: "500 total XP", cond: s => s.totalXP >= 500 },
+      { id: "xp_2500", icon: "🏆", label: "XP Master", desc: "2500 total XP", cond: s => s.totalXP >= 2500 },
+      { id: "xp_5000", icon: "🔮", label: "XP God", desc: "5000 total XP", cond: s => s.totalXP >= 5000 },
+      { id: "coder", icon: "👨‍💻", label: "The Coder", desc: "Web Dev + DSA 10 days", cond: s => s.codingDays >= 10 },
+      { id: "honest", icon: "🪞", label: "Mirror Man", desc: "15 honest Mirror Tests", cond: s => s.mirrorYes >= 15 },
+      { id: "no_excuse", icon: "🔇", label: "No Excuses", desc: "14 clean days no pain log", cond: s => s.cleanDays >= 14 },
+      { id: "iron_will", icon: "🦾", label: "Iron Will", desc: "50%+ suffering avg", cond: s => s.avgSuf >= 50 },
+      { id: "brutal_week", icon: "💀", label: "Brutal Week", desc: "7 brutal difficulty days", cond: s => s.brutalDays >= 7 },
+      { id: "shielded", icon: "🛡️", label: "Shield Bearer", desc: "Use a streak freeze", cond: s => s.shieldsUsed >= 1 },
+    ];
+
+    const MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+
+    const BUILTIN_QUOTES = [
+      { text: "The most dangerous phrase in any language is 'I'll start Monday.'", author: "David Goggins" },
+      { text: "You are in danger of living a life so comfortable and soft, that you will die without ever realizing your true potential.", author: "David Goggins" },
+      { text: "Don't stop when you're tired. Stop when you're done.", author: "David Goggins" },
+      { text: "We live in a world where mediocrity is celebrated and exceptional is demonized.", author: "David Goggins" },
+      { text: "Suffering is the true test of life.", author: "David Goggins" },
+      { text: "The only way to grow is to go beyond your limits every single day.", author: "" },
+      { text: "Discipline is doing what you hate to do, but doing it like you love it.", author: "Mike Tyson" },
+      { text: "The pain you feel today will be the strength you feel tomorrow.", author: "" },
+      { text: "You don't rise to the level of your goals. You fall to the level of your systems.", author: "James Clear" },
+      { text: "Every action you take is a vote for the type of person you wish to become.", author: "James Clear" },
+      { text: "Small disciplines repeated with consistency every day lead to great achievements.", author: "" },
+      { text: "Winners are not people who never fail, but people who never quit.", author: "" },
+      { text: "Hard choices, easy life. Easy choices, hard life.", author: "Jerzy Gregorek" },
+      { text: "If you're not growing, you're dying.", author: "" },
+      { text: "Be so good they can't ignore you.", author: "Steve Martin" },
+    ];
+
+    const CALLOUTS = [
+      "You said you'd do it. You lied to yourself. Again.",
+      "Weakness is a choice. You chose it today.",
+      "Your future self is watching. What do you think they see?",
+      "Every excuse is a brick in the wall around your potential.",
+      "Pain is temporary. Regret is permanent.",
+      "You made a contract with yourself. You broke it.",
+    ];
+
+    const CHALLENGE_PAIRS = [
+      ["workout", "dsa"], ["web_dev", "english"], ["eat_clean", "workout"],
+      ["dsa", "post_daily"], ["english", "jaw_exercise"], ["workout", "web_dev"],
+    ];
+
+    const KEY = "grindmode_v4";
+
+    /* ═══════════════════════════════════════════
+       STATE
+    ═══════════════════════════════════════════ */
+    let S = {
+      months: {}, habits: [...DEFAULT_HABITS], nonNeg: [], shields: 3, shieldsUsed: 0,
+      painLogs: [], mirrorLog: [], aarLog: [], dayNotes: {}, dayDifficulty: {},
+      currentMonth: null, selectedDay: null, tab: "tracker",
+      userWhy: "", userName: "", userAvatar: "😤", userQuotes: [],
+      notifTime: "07:00", notifEnabled: false,
+      onboardDone: false, theme: "dark", lastLvl: 1,
+      todayChallengePair: null, challengeDate: "",
+    };
+
+    function todayStr() { return new Date().toISOString().split("T")[0]; }
+    function mKey(y, m) { return `${y}-${String(m + 1).padStart(2, "0")}`; }
+    function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+    function getTotalXP() { return HABITS().reduce((ts, h) => ts + h.xp, 0); }
+    function HABITS() { return S.habits; }
+    function HABIT(id) { return S.habits.find(h => h.id === id); }
+
+    function ensureMonth(y, m) {
+      const k = mKey(y, m); if (S.months[k]) return;
+      S.months[k] = Array.from({ length: daysInMonth(y, m) }, (_, i) => {
+        const d = new Date(y, m, i + 1);
+        return { id: i + 1, date: d.toISOString().split("T")[0], label: `Day ${i + 1}`, habits: {} };
+      });
+    }
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY));
+        if (raw) { Object.assign(S, raw); return; }
+      } catch { }
+      S.currentMonth = { y: 2026, m: 2 }; ensureMonth(2026, 2);
+    }
+
+    function saveState() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }
+    function getCurDays() { if (!S.currentMonth) return []; ensureMonth(S.currentMonth.y, S.currentMonth.m); return S.months[mKey(S.currentMonth.y, S.currentMonth.m)] || []; }
+    function getAllDays() { return Object.values(S.months).flat(); }
+
+    /* ═══════════════════════════════════════════
+       DAILY CHALLENGE
+    ═══════════════════════════════════════════ */
+    function getDailyChallenge() {
+      const t = todayStr();
+      if (S.challengeDate !== t) {
+        const all = getAllDays(), day = new Date().getDate();
+        const pair = CHALLENGE_PAIRS[day % CHALLENGE_PAIRS.length];
+        const validPair = pair.filter(hid => HABITS().find(h => h.id === hid));
+        S.todayChallengePair = validPair.length >= 2 ? validPair : null;
+        S.challengeDate = t; saveState();
+      }
+      return S.todayChallengePair;
+    }
+
+    function isChallengeComplete() {
+      const c = getDailyChallenge(); if (!c) return false;
+      const today = getCurDays().find(d => d.date === todayStr());
+      if (!today) return false;
+      return c.every(hid => today.habits[hid]);
+    }
+
+    /* ═══════════════════════════════════════════
+       STATS
+    ═══════════════════════════════════════════ */
+    function calcStats() {
+      const all = getAllDays(), today = todayStr();
+      let totalXP = 0, maxStreak = 0, curStreak = 0, perfectDays = 0, totalDays = 0, codingDays = 0, cleanDays = 0, brutalDays = 0;
+      let sufArr = [], mirrorYes = 0;
+      for (const d of all) {
+        const done = Object.values(d.habits).filter(Boolean).length;
+        const xp = HABITS().reduce((s, h) => s + (d.habits[h.id] ? h.xp : 0), 0);
+        const totXP = getTotalXP() || 1;
+        totalXP += xp;
+        if (done > 0) { totalDays++; curStreak++; maxStreak = Math.max(maxStreak, curStreak); }
+        else if (d.date < today) curStreak = 0;
+        if (done === HABITS().length) perfectDays++;
+        if (d.habits["web_dev"] && d.habits["dsa"]) codingDays++;
+        const hasPain = S.painLogs.some(pl => pl.date === d.date);
+        if (!hasPain && done > 0) cleanDays++;
+        if (done > 0) sufArr.push(Math.round((xp / totXP) * 100));
+        if (S.dayDifficulty[d.date] === "brutal") brutalDays++;
+      }
+      mirrorYes = S.mirrorLog.filter(m => m.answer === "yes").length;
+      const avgSuf = sufArr.length ? Math.round(sufArr.reduce((a, b) => a + b, 0) / sufArr.length) : 0;
+      let lieScore = 100;
+      if (S.nonNeg.length > 0) {
+        const past = all.filter(d => d.date <= today);
+        if (past.length > 0) { const kept = past.filter(d => S.nonNeg.every(hid => d.habits[hid])).length; lieScore = Math.round((kept / past.length) * 100); }
+      }
+      const cnts = HABITS().map(h => ({ h, count: all.filter(d => d.habits[h.id]).length })).sort((a, b) => a.count - b.count);
+      const weeks = {};
+      for (const d of all) {
+        const dt = new Date(d.date), sun = new Date(dt); sun.setDate(dt.getDate() - dt.getDay());
+        const wk = sun.toISOString().split("T")[0];
+        if (!weeks[wk]) weeks[wk] = 0;
+        weeks[wk] += HABITS().reduce((s, h) => s + (d.habits[h.id] ? h.xp : 0), 0);
+      }
+      const wkVals = Object.values(weeks);
+      const diffCounts = { easy: 0, hard: 0, brutal: 0 };
+      for (const v of Object.values(S.dayDifficulty)) if (diffCounts[v] !== undefined) diffCounts[v]++;
+      return {
+        totalXP, maxStreak, curStreak, perfectDays, totalDays, codingDays, cleanDays, avgSuf,
+        lieScore, weakHabit: cnts[0], bestWk: wkVals.length ? Math.max(...wkVals) : 0, worstWk: wkVals.length ? Math.min(...wkVals) : 0,
+        mirrorYes, shieldsUsed: S.shieldsUsed, brutalDays, diffCounts
+      };
+    }
+
+    function getLvl(xp) { for (let i = LEVELS.length - 1; i >= 0; i--)if (xp >= LEVELS[i].min) return LEVELS[i]; return LEVELS[0]; }
+
+    /* ═══════════════════════════════════════════
+       PROGRESS PREDICTION
+    ═══════════════════════════════════════════ */
+    function getPrediction() {
+      const all = getAllDays(), today = todayStr();
+      const totalDays = all.length || 1;
+      const activeDays = all.filter(d => d.date <= today && Object.values(d.habits).filter(Boolean).length > 0).length;
+      const pastDays = all.filter(d => d.date <= today).length || 1;
+      const rate = activeDays / pastDays;
+      const remaining = all.filter(d => d.date > today).length;
+      const projectedTotal = Math.round(activeDays + remaining * rate);
+      const stats = calcStats();
+      const lvl = getLvl(stats.totalXP);
+      const nextLvl = LEVELS[lvl.l] || null;
+      const xpNeeded = nextLvl ? nextLvl.min - stats.totalXP : 0;
+      const avgDailyXP = activeDays > 0 ? Math.round(stats.totalXP / activeDays) : 0;
+      const daysToNextLvl = avgDailyXP > 0 && nextLvl ? Math.ceil(xpNeeded / avgDailyXP) : null;
+      return { projectedTotal, totalDays, rate: Math.round(rate * 100), daysToNextLvl, nextLvl };
+    }
+
+    /* ═══════════════════════════════════════════
+       HEADER UPDATE
+    ═══════════════════════════════════════════ */
+    function updateHeader() {
+      const stats = calcStats(), lvl = getLvl(stats.totalXP);
+      const next = LEVELS[lvl.l] || lvl;
+      const xpIn = stats.totalXP - lvl.min, xpRange = next.max === 99999 ? 999 : next.max - lvl.min;
+      const pct = Math.min(100, (xpIn / xpRange) * 100);
+      const sb = document.getElementById("streak-badge");
+      document.getElementById("streak-num").textContent = stats.curStreak;
+      const fireEl = document.getElementById("streak-fire");
+      if (stats.curStreak === 0) { sb.className = "streak-badge dead"; fireEl.textContent = "💀"; }
+      else if (stats.curStreak >= 7) { sb.className = "streak-badge"; fireEl.textContent = stats.curStreak >= 14 ? "🔥🔥" : "🔥"; sb.style.boxShadow = `0 0 ${Math.min(30, 10 + stats.curStreak)}px rgba(255,107,53,0.7)`; }
+      else { sb.className = "streak-badge"; fireEl.textContent = "🔥"; sb.style.boxShadow = ""; }
+      document.getElementById("lvl-pill").textContent = `LVL ${lvl.l} · ${lvl.title.toUpperCase()}`;
+      document.getElementById("xp-fill").style.width = pct + "%";
+      document.getElementById("xp-lbl").textContent = `${stats.totalXP} XP`;
+      if (S.currentMonth) document.getElementById("month-title").textContent = `${MONTHS[S.currentMonth.m]} ${S.currentMonth.y}`;
+      // Level up check
+      if (lvl.l > S.lastLvl) { S.lastLvl = lvl.l; saveState(); showLevelUp(lvl); }
+    }
+
+    /* ═══════════════════════════════════════════
+       NAVIGATION
+    ═══════════════════════════════════════════ */
+    function prevMonth() {
+      if (!S.currentMonth) return;
+      let { y, m } = S.currentMonth; m--; if (m < 0) { m = 11; y--; }
+      if (S.months[mKey(y, m)]) { S.currentMonth = { y, m }; saveState(); updateHeader(); renderContent(); }
+    }
+    function nextMonth() {
+      if (!S.currentMonth) return;
+      let { y, m } = S.currentMonth; m++; if (m > 11) { m = 0; y++; }
+      if (S.months[mKey(y, m)]) { S.currentMonth = { y, m }; saveState(); updateHeader(); renderContent(); }
+    }
+
+    /* ═══════════════════════════════════════════
+       ONBOARDING
+    ═══════════════════════════════════════════ */
+    function showOnboarding() {
+      const AV_CHOICES = ["😤", "💀", "⚡", "🔥", "👊", "🛡️", "🏋️", "🎯"];
+      const el = document.createElement("div"); el.className = "onboard-ov"; el.id = "onboard";
+      el.innerHTML = `
+    <div class="ob-dots" id="ob-dots"></div>
+    <div class="ob-step active" id="ob0">
+      <div class="ob-icon">🔥</div>
+      <div class="ob-title">WELCOME TO GRIND MODE</div>
+      <div class="ob-sub">This is not a gentle habit app.<br>This is your accountability system.<br>No mercy. No excuses. Just results.</div>
+      <input class="ob-input" id="ob-name" placeholder="What's your name, soldier?" maxlength="20"/>
+      <button class="ob-btn" onclick="ob_next(0)">I'M READY →</button>
+    </div>
+    <div class="ob-step" id="ob1">
+      <div class="ob-icon">🪞</div>
+      <div class="ob-title">YOUR WHY</div>
+      <div class="ob-sub">Write the ONE reason you're doing this.<br>This will show every day.<br>Make it hurt to ignore.</div>
+      <textarea class="ob-input ob-ta" id="ob-why" placeholder="I'm doing this because..." maxlength="120"></textarea>
+      <button class="ob-btn" onclick="ob_next(1)">LOCK IT IN →</button>
+      <div class="ob-skip" onclick="ob_next(1)">Skip for now</div>
+    </div>
+    <div class="ob-step" id="ob2">
+      <div class="ob-icon">⚡</div>
+      <div class="ob-title">PICK YOUR WARRIOR</div>
+      <div class="ob-sub">Your avatar evolves as you level up.<br>Pick your starting form.</div>
+      <div class="avatar-grid" id="av-grid">
+        ${AV_CHOICES.map((a, i) => `<div class="av-opt${i === 0 ? " selected" : ""}" onclick="ob_selectAv('${a}',this)">
+          <div class="av-emoji">${a}</div>
+          <div class="av-label">${["ROOKIE", "SAVAGE", "LIGHTNING", "INFERNO", "IRON FIST", "GUARDIAN", "LIFTER", "MARKSMAN"][i]}</div>
+        </div>`).join("")}
+      </div>
+      <button class="ob-btn" onclick="ob_next(2)">SUIT UP →</button>
+    </div>
+    <div class="ob-step" id="ob3">
+      <div class="ob-icon">⚔️</div>
+      <div class="ob-title">YOUR MISSION STARTS NOW</div>
+      <div class="ob-sub">Track your habits daily.<br>Complete Mirror Tests honestly.<br>Set your non-negotiables.<br><br>The only person you're competing with is who you were yesterday.</div>
+      <button class="ob-btn" onclick="ob_finish()">BEGIN THE GRIND</button>
+    </div>`;
+      document.body.appendChild(el);
+      renderObDots(0, 4);
+    }
+    let ob_avSelected = "😤";
+    function ob_selectAv(a, el) {
+      ob_avSelected = a;
+      document.querySelectorAll(".av-opt").forEach(e => e.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+    function ob_next(step) {
+      if (step === 0) { const n = document.getElementById("ob-name").value.trim(); if (n) S.userName = n; }
+      if (step === 1) { const w = document.getElementById("ob-why").value.trim(); if (w) S.userWhy = w; }
+      if (step === 2) { S.userAvatar = ob_avSelected; }
+      document.getElementById("ob" + step).classList.remove("active");
+      const next = document.getElementById("ob" + (step + 1));
+      if (next) { next.classList.add("active"); renderObDots(step + 1, 4); }
+    }
+    function ob_finish() { S.onboardDone = true; saveState(); document.getElementById("onboard")?.remove(); }
+    function renderObDots(cur, total) {
+      const el = document.getElementById("ob-dots"); if (!el) return;
+      el.innerHTML = Array.from({ length: total }, (_, i) => `<div class="ob-dot${i === cur ? " active" : ""}"></div>`).join("");
+    }
+
+    /* ═══════════════════════════════════════════
+       MIRROR TEST
+    ═══════════════════════════════════════════ */
+    let mirrorShown = false;
+    function checkMirrorTest() {
+      const today = todayStr();
+      const already = S.mirrorLog.some(m => m.date === today);
+      const hasPast = getAllDays().some(d => d.date < today && Object.keys(d.habits).length > 0);
+      if (!already && hasPast && !mirrorShown) { mirrorShown = true; showMirrorTest(); }
+    }
+    function showMirrorTest() {
+      const yd = new Date(); yd.setDate(yd.getDate() - 1); const ys = yd.toISOString().split("T")[0];
+      const yDay = getAllDays().find(d => d.date === ys);
+      const yDone = yDay ? Object.values(yDay.habits).filter(Boolean).length : 0;
+      const yPct = yDay ? Math.round((yDone / HABITS().length) * 100) : 0;
+      const el = document.createElement("div"); el.className = "mirror-ov"; el.id = "mirror-ov";
+      el.innerHTML = `<div class="mirror-skull">🪞</div>
+    <div class="mirror-title">MIRROR TEST</div>
+    <div class="mirror-sub">Yesterday: ${yPct}% complete.<br>Now face yourself.</div>
+    <div class="mirror-q">Did you do EVERYTHING you said you would yesterday? No half-truths.</div>
+    <div class="mirror-btns">
+      <button class="mirror-yes" onclick="answerMirror('yes')">YES ✓<br><span style="font-size:9px;font-weight:400;">I earned it</span></button>
+      <button class="mirror-no" onclick="answerMirror('no')">NO ✗<br><span style="font-size:9px;font-weight:400;">I failed</span></button>
+    </div>`;
+      document.body.appendChild(el);
+    }
+    function answerMirror(ans) {
+      S.mirrorLog.push({ date: todayStr(), answer: ans }); saveState();
+      document.getElementById("mirror-ov")?.remove();
+      if (ans === "no") setTimeout(() => showPainModal(todayStr(), "You failed yesterday. Write why."), 350);
+    }
+
+    /* ═══════════════════════════════════════════
+       CALLOUT WALL
+    ═══════════════════════════════════════════ */
+    function checkCallout() {
+      const today = todayStr();
+      if (sessionStorage.getItem("callout_shown")) return;
+      for (const hid of S.nonNeg) {
+        const past = getAllDays().filter(d => d.date < today).slice(-3);
+        let consec = 0;
+        for (const d of past) { if (!d.habits[hid]) consec++; else consec = 0; }
+        if (consec >= 2) { sessionStorage.setItem("callout_shown", "1"); showCallout(hid); return; }
+      }
+    }
+    function showCallout(habitId) {
+      const h = HABIT(habitId); if (!h) return;
+      const el = document.createElement("div"); el.className = "callout-ov";
+      el.innerHTML = `<div class="callout-fire">💀</div>
+    <div class="callout-title">ACCOUNTABILITY</div>
+    <div class="callout-msg">${CALLOUTS[Math.floor(Math.random() * CALLOUTS.length)]}</div>
+    <div class="callout-habit">${h.icon} ${h.label.toUpperCase()} — MISSED 2+ DAYS</div>
+    <div class="callout-msg" style="font-size:10px;">You set this as non-negotiable. You broke your own contract.</div>
+    <button class="callout-dismiss" onclick="this.parentElement.remove()">I HEAR YOU. I'LL FIX IT.</button>`;
+      document.body.appendChild(el);
+      document.getElementById("app").classList.add("shake");
+      setTimeout(() => document.getElementById("app")?.classList.remove("shake"), 500);
+    }
+
+    /* ═══════════════════════════════════════════
+       PAIN LOG
+    ═══════════════════════════════════════════ */
+    function showPainModal(date, prompt) {
+      const el = document.createElement("div"); el.className = "modal-ov"; el.id = "pain-modal";
+      el.innerHTML = `<div class="modal-sheet">
+    <div class="modal-title">💀 PAIN LOG</div>
+    <div class="modal-sub">${prompt || "You missed something. Write it. No hiding."}</div>
+    <textarea class="modal-ta" id="pain-text" placeholder="Write the excuse, then destroy it in your mind."></textarea>
+    <div class="modal-btns">
+      <button class="modal-submit" onclick="submitPain('${date}')">OWN IT</button>
+      <button class="modal-cancel" onclick="document.getElementById('pain-modal').remove()">SKIP</button>
+    </div>
+  </div>`;
+      document.body.appendChild(el);
+      setTimeout(() => document.getElementById("pain-text")?.focus(), 300);
+    }
+    function submitPain(date) {
+      const text = document.getElementById("pain-text")?.value?.trim();
+      if (!text) return;
+      S.painLogs.push({ date, text }); saveState();
+      document.getElementById("pain-modal")?.remove();
+    }
+
+    /* ═══════════════════════════════════════════
+       AAR
+    ═══════════════════════════════════════════ */
+    function showAARModal() {
+      const el = document.createElement("div"); el.className = "modal-ov"; el.id = "aar-modal";
+      const wl = `Week of ${new Date().toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" })}`;
+      el.innerHTML = `<div class="aar-sheet">
+    <div class="aar-title">⚔️ AFTER ACTION REPORT</div>
+    <div class="modal-sub" style="margin-bottom:12px;">Be brutally honest.</div>
+    <div class="aar-slider-row">
+      <div class="aar-sl-label"><span>💪 Effort</span><span id="ev">5</span></div>
+      <input type="range" min="1" max="10" value="5" id="aar-e" oninput="document.getElementById('ev').textContent=this.value">
+    </div>
+    <div class="aar-slider-row">
+      <div class="aar-sl-label"><span>🎯 Focus</span><span id="fv">5</span></div>
+      <input type="range" min="1" max="10" value="5" id="aar-f" oninput="document.getElementById('fv').textContent=this.value">
+    </div>
+    <div class="aar-slider-row">
+      <div class="aar-sl-label"><span>🤥 Excuses</span><span id="xv">0</span></div>
+      <input type="range" min="0" max="10" value="0" id="aar-x" oninput="document.getElementById('xv').textContent=this.value">
+    </div>
+    <textarea class="modal-ta" id="aar-notes" placeholder="Wins? Failures? What changes next week?"></textarea>
+    <div class="modal-btns" style="margin-top:9px;">
+      <button class="modal-submit" onclick="submitAAR('${wl}')">SUBMIT</button>
+      <button class="modal-cancel" onclick="document.getElementById('aar-modal').remove()">LATER</button>
+    </div>
+  </div>`;
+      document.body.appendChild(el);
+    }
+    function submitAAR(wl) {
+      S.aarLog.push({
+        weekLabel: wl, effort: +document.getElementById("aar-e").value,
+        focus: +document.getElementById("aar-f").value, excuses: +document.getElementById("aar-x").value,
+        notes: document.getElementById("aar-notes")?.value?.trim() || "", date: todayStr()
+      });
+      saveState(); document.getElementById("aar-modal")?.remove(); renderContent();
+    }
+
+    /* ═══════════════════════════════════════════
+       ADD MONTH
+    ═══════════════════════════════════════════ */
+    function showAddMonth() {
+      const el = document.createElement("div"); el.className = "modal-ov"; el.id = "am-modal";
+      let mo = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+      let yo = ""; for (let y = 2024; y <= 2031; y++) yo += `<option value="${y}"${y === new Date().getFullYear() ? " selected" : ""}>${y}</option>`;
+      el.innerHTML = `<div class="addmonth-sheet">
+    <div class="am-title">➕ ADD TRACKING PERIOD</div>
+    <div class="am-row">
+      <select class="am-select" id="am-m">${mo}</select>
+      <select class="am-select" id="am-y">${yo}</select>
+      <button class="am-submit" onclick="submitAddMonth()">ADD</button>
+    </div>
+    <div style="font-size:9px;color:var(--muted);margin-bottom:10px;">Add any month from any year. Your XP + streak spans all months.</div>
+    <div style="font-size:10px;font-weight:700;color:var(--muted2);margin-bottom:6px;">EXISTING PERIODS:</div>
+    <div style="font-size:10px;color:var(--muted);">${Object.keys(S.months).sort().map(k => `<span style="display:inline-block;background:var(--bg3);border-radius:4px;padding:2px 6px;margin:2px;border:1px solid var(--border)">${k}</span>`).join("")}</div>
+    <div class="modal-btns" style="margin-top:12px;"><button class="modal-cancel" onclick="document.getElementById('am-modal').remove()">CLOSE</button></div>
+  </div>`;
+      document.body.appendChild(el);
+      if (S.currentMonth) { document.getElementById("am-m").value = String(S.currentMonth.m); }
+    }
+    function submitAddMonth() {
+      const m = +document.getElementById("am-m").value, y = +document.getElementById("am-y").value;
+      ensureMonth(y, m); S.currentMonth = { y, m }; saveState();
+      document.getElementById("am-modal")?.remove(); updateHeader(); renderContent();
+    }
+
+    /* ═══════════════════════════════════════════
+       TOGGLE HABIT
+    ═══════════════════════════════════════════ */
+    function toggleHabit(dayId, habitId) {
+      const days = getCurDays(), day = days.find(d => d.id === dayId); if (!day) return;
+      const wasOff = !day.habits[habitId];
+      day.habits[habitId] = wasOff; saveState();
+      haptic();
+      if (wasOff) {
+        const h = HABIT(habitId); if (h) showXPPop(h.xp);
+        if (HABITS().every(h => day.habits[h.id])) launchConfetti();
+        checkDayChallenge(day);
+      } else {
+        if (S.nonNeg.includes(habitId)) {
+          document.getElementById("app").classList.add("shake");
+          setTimeout(() => document.getElementById("app")?.classList.remove("shake"), 500);
+        }
+      }
+      updateHeader(); renderContent();
+    }
+
+    function checkDayChallenge(day) {
+      if (day.date !== todayStr()) return;
+      const c = getDailyChallenge(); if (!c) return;
+      if (c.every(hid => day.habits[hid])) {
+        // bonus XP
+        showXPPop(50); setTimeout(() => showXPPop("CHALLENGE! +50"), 400);
+      }
+    }
+
+    /* ═══════════════════════════════════════════
+       STREAK SHIELD
+    ═══════════════════════════════════════════ */
+    function useShield(date) {
+      if (S.shields <= 0) { alert("No shields left! Earn one by completing 7 days in a row."); return; }
+      if (!confirm("Use a streak freeze shield to protect this missed day?")) return;
+      S.shields--; S.shieldsUsed++;
+      // mark day as "shielded" (we store it as partial completion to keep streak)
+      const all = getAllDays(), d = all.find(x => x.date === date);
+      if (d) { d._shielded = true; }
+      saveState(); updateHeader(); renderContent();
+    }
+
+    // Earn shields every 7-day milestone
+    function checkShieldReward() {
+      const stats = calcStats();
+      const earned = Math.floor(stats.maxStreak / 7);
+      if (earned > S.shieldsUsed + S.shields) {
+        const newShields = earned - (S.shieldsUsed + S.shields);
+        S.shields += newShields;
+        saveState();
+        showXPPop("🛡️ SHIELD EARNED!");
+      }
+    }
+
+    /* ═══════════════════════════════════════════
+       ADD / REMOVE CUSTOM HABIT
+    ═══════════════════════════════════════════ */
+    let ah_emoji = "🎯", ah_colorIdx = 8;
+    function showAddHabitModal() {
+      const EMOJIS = ["🎯", "🏃", "🧘", "📖", "💧", "🥤", "🌅", "🎵", "✍️", "🏊", "🚴", "🧹", "💊", "📝", "🎨", "🤸", "💡", "🌙", "🥗", "⚡", "🔑", "🎤", "🏆", "🧠", "💪", "🌿", "🔥", "⭐"];
+      const el = document.createElement("div"); el.className = "modal-ov"; el.id = "ah-modal";
+      el.innerHTML = `<div class="add-habit-sheet">
+    <div class="ah-title">➕ ADD CUSTOM HABIT</div>
+    <div class="ah-row">
+      <input class="ah-input" id="ah-name" placeholder="Habit name" maxlength="20"/>
+    </div>
+    <div style="font-size:9px;color:var(--muted);margin-bottom:6px;">PICK ICON</div>
+    <div class="emoji-picker" id="ep">
+      ${EMOJIS.map(e => `<div class="ep-btn${e === "🎯" ? " selected" : ""}" onclick="ah_selEmoji('${e}',this)">${e}</div>`).join("")}
+    </div>
+    <div style="font-size:9px;color:var(--muted);margin-bottom:6px;">XP VALUE</div>
+    <div class="xp-options">
+      ${[5, 10, 15, 20, 25, 30].map(x => `<div class="xp-opt${x === 15 ? " selected" : ""}" onclick="ah_selXP(${x},this)">${x} XP</div>`).join("")}
+    </div>
+    <div style="font-size:9px;color:var(--muted);margin:6px 0;">COLOR</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+      ${HABIT_COLORS.map((c, i) => `<div onclick="ah_selColor(${i},this)" style="width:24px;height:24px;border-radius:50%;background:${c.col};cursor:pointer;border:2px solid ${i === 8 ? "white" : "transparent"};transition:border 0.15s;"></div>`).join("")}
+    </div>
+    <div class="modal-btns">
+      <button class="modal-submit" onclick="submitAddHabit()">ADD HABIT</button>
+      <button class="modal-cancel" onclick="document.getElementById('ah-modal').remove()">CANCEL</button>
+    </div>
+  </div>`;
+      document.body.appendChild(el);
+      document.getElementById("ah-name").focus();
+    }
+    let ah_xp = 15;
+    function ah_selEmoji(e, el) { ah_emoji = e; document.querySelectorAll(".ep-btn").forEach(x => x.classList.remove("selected")); el.classList.add("selected"); }
+    function ah_selXP(x, el) { ah_xp = x; document.querySelectorAll(".xp-opt").forEach(e => e.classList.remove("selected")); el.classList.add("selected"); }
+    function ah_selColor(i, el) { ah_colorIdx = i; document.querySelectorAll(".modal-ov [onclick^='ah_selColor']").forEach(e => e.style.border = "2px solid transparent"); el.style.border = "2px solid white"; }
+    function submitAddHabit() {
+      const name = document.getElementById("ah-name")?.value?.trim();
+      if (!name) { alert("Enter a habit name"); return; }
+      const col = HABIT_COLORS[ah_colorIdx];
+      const id = "custom_" + Date.now();
+      S.habits.push({ id, label: name, icon: ah_emoji, xp: ah_xp, col: col.col, rgb: col.rgb, builtin: false });
+      saveState(); document.getElementById("ah-modal")?.remove(); renderContent();
+    }
+    function deleteHabit(id) {
+      if (!confirm("Remove this habit?")) return;
+      S.habits = S.habits.filter(h => h.id !== id);
+      S.nonNeg = S.nonNeg.filter(hid => hid !== id);
+      saveState(); renderContent();
+    }
+
+    /* ═══════════════════════════════════════════
+       EFFECTS
+    ═══════════════════════════════════════════ */
+    function showXPPop(xp) {
+      const el = document.createElement("div"); el.className = "xp-pop";
+      el.textContent = typeof xp === "string" ? xp : `+${xp} XP`;
+      document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
+    }
+
+    function showLevelUp(lvl) {
+      const el = document.createElement("div"); el.className = "lvlup-ov"; el.id = "lvlup";
+      el.innerHTML = `<div class="lvlup-shine">⭐</div>
+    <div class="lvlup-title">LEVEL UP!</div>
+    <div class="lvlup-sub">You've become someone new.</div>
+    <div class="lvlup-newlvl">LEVEL ${lvl.l} — ${lvl.title.toUpperCase()}</div>
+    <div style="font-size:48px;margin:12px 0">${lvl.avatar}</div>
+    <div style="font-size:12px;color:var(--muted2);text-align:center;margin-bottom:4px;">Your avatar has evolved.</div>
+    <button class="lvlup-dismiss" onclick="document.getElementById('lvlup')?.remove()">LET'S GO 🔥</button>`;
+      document.body.appendChild(el);
+      launchConfetti(); haptic(200);
+    }
+
+    function launchConfetti() {
+      const wrap = document.createElement("div"); wrap.className = "confetti-wrap";
+      const cols = ["#6c63ff", "#f97316", "#4ade80", "#fbbf24", "#f472b6", "#60a5fa", "#ff3a3a", "#38bdf8"];
+      for (let i = 0; i < 60; i++) {
+        const c = document.createElement("div"); c.className = "confetto";
+        c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};
+      animation-duration:${1.2 + Math.random() * 2}s;animation-delay:${Math.random() * 0.5}s;`;
+        wrap.appendChild(c);
+      }
+      document.body.appendChild(wrap); setTimeout(() => wrap.remove(), 4000);
+    }
+
+    function haptic(ms = 50) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch { }
+    }
+
+    /* ═══════════════════════════════════════════
+       NOTIFICATIONS
+    ═══════════════════════════════════════════ */
+    async function enableNotifs() {
+      if (!("Notification" in window)) { showStatus("notif-status", "Notifications not supported"); return; }
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        S.notifEnabled = true; saveState();
+        scheduleNotif();
+        showStatus("notif-status", "✓ Notifications enabled!");
+      } else {
+        showStatus("notif-status", "Permission denied.");
+      }
+    }
+    function scheduleNotif() {
+      if (!S.notifEnabled || !S.notifTime) return;
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.ready.then(reg => {
+          const [h, m] = S.notifTime.split(":").map(Number);
+          const now = new Date(), target = new Date();
+          target.setHours(h, m, 0, 0);
+          if (target <= now) target.setDate(target.getDate() + 1);
+          const delay = target - now;
+          setTimeout(() => {
+            if (S.notifEnabled) {
+              const stats = calcStats();
+              reg.showNotification("⚡ GRIND TIME", {
+                body: `${stats.curStreak} day streak. ${S.userName ? S.userName + ", don't" : "Don't"} break it today.`,
+                icon: "/icon-192.png", vibrate: [200, 100, 200]
+              });
+              scheduleNotif();
+            }
+          }, delay);
+        });
+      }
+    }
+    function showStatus(id, msg) { const el = document.getElementById(id); if (el) { el.textContent = msg; setTimeout(() => { if (el) el.textContent = ""; }, 3000); } }
+
+    /* ═══════════════════════════════════════════
+       SHARE CARD
+    ═══════════════════════════════════════════ */
+    function shareStats() {
+      const stats = calcStats(), lvl = getLvl(stats.totalXP);
+      const text = `🔥 GRIND MODE REPORT\n━━━━━━━━━━━━━━━\n👤 ${S.userName || "Grinder"}\n⚡ Level ${lvl.l} ${lvl.title}\n🔥 ${stats.curStreak} day streak\n💎 ${stats.totalXP} total XP\n⭐ ${stats.perfectDays} perfect days\n━━━━━━━━━━━━━━━\nGrind or die trying.`;
+      if (navigator.share) { navigator.share({ title: "My Grind Mode Stats", text }); }
+      else { navigator.clipboard?.writeText(text).then(() => alert("Stats copied!")).catch(() => alert(text)); }
+    }
+
+    /* ═══════════════════════════════════════════
+       THEME
+    ═══════════════════════════════════════════ */
+    function toggleTheme() {
+      S.theme = S.theme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", S.theme);
+      document.getElementById("theme-btn").textContent = S.theme === "dark" ? "🌙" : "☀️";
+      saveState();
+    }
+
+    /* ═══════════════════════════════════════════
+       QUOTES
+    ═══════════════════════════════════════════ */
+    function getAllQuotes() { return [...BUILTIN_QUOTES, ...S.userQuotes.map(q => typeof q === "string" ? { text: q, author: "You" } : q)]; }
+    function getDailyQuote() {
+      const all = getAllQuotes();
+      const idx = new Date().getDate() % all.length;
+      return all[idx] || all[0];
+    }
+
+    /* ═══════════════════════════════════════════
+       TAB / RENDER
+    ═══════════════════════════════════════════ */
+    function switchTab(tab) {
+      S.tab = tab;
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tab)?.classList.add("active");
+      renderContent();
+    }
+
+    function renderContent() {
+      const el = document.getElementById("content"); if (!el) return;
+      if (S.tab === "tracker") el.innerHTML = renderTracker();
+      else if (S.tab === "stats") el.innerHTML = renderStats();
+      else if (S.tab === "war") el.innerHTML = renderWar();
+      else if (S.tab === "badges") el.innerHTML = renderBadges();
+      else el.innerHTML = renderSettings();
+    }
+
+    /* ──────────────────────── TRACKER ──────────────────────── */
+    function renderTracker() {
+      const days = getCurDays(), today = todayStr();
+      const tDay = days.find(d => d.date === today);
+      const tDone = tDay ? Object.values(tDay.habits).filter(Boolean).length : 0;
+      const tPct = tDay ? Math.round((tDone / HABITS().length) * 100) : 0;
+      const tXP = tDay ? HABITS().reduce((s, h) => s + (tDay.habits[h.id] ? h.xp : 0), 0) : 0;
+      const stats = calcStats();
+      const isThisMonth = S.currentMonth && today.startsWith(`${S.currentMonth.y}-${String(S.currentMonth.m + 1).padStart(2, "0")}`);
+      const challenge = getDailyChallenge();
+      const challengeDone = isChallengeComplete();
+      const quote = getDailyQuote();
+      const pred = getPrediction();
+      const diff = S.dayDifficulty[today] || "";
+
+      let html = "";
+
+      // Avatar + why banner
+      if (S.userName || S.userWhy || S.userAvatar) {
+        const lvl = getLvl(stats.totalXP);
+        const curAv = lvl.avatar;
+        html += `<div class="avatar-display">
+      <div class="av-char">${curAv}<div class="av-level-ring">${lvl.l}</div></div>
+      <div class="av-info">
+        <div class="av-name">${S.userName || "Warrior"}</div>
+        <div class="av-title">${lvl.title}</div>
+        <div class="av-progress">${stats.totalXP} XP · ${stats.curStreak}🔥 streak</div>
+      </div>
+      ${challenge ? `<div class="challenge-pill">
+        <div class="cp-label">DAILY BONUS</div>
+        <div class="cp-val">${challengeDone ? "✓ 2X XP!" : "2x XP"}</div>
+      </div>`: ""}
+    </div>`;
+      }
+
+      if (S.userWhy) {
+        html += `<div class="why-banner"><div class="why-label">YOUR WHY</div><div class="why-text">"${S.userWhy}"</div></div>`;
+      }
+
+      // Daily quote
+      html += `<div class="dq-card"><div class="dq-text">"${quote.text}"</div>${quote.author ? `<div class="dq-author">— ${quote.author}</div>` : ""}</div>`;
+
+      // Daily challenge
+      if (challenge && isThisMonth) {
+        const h1 = HABIT(challenge[0]), h2 = HABIT(challenge[1]);
+        if (h1 && h2) {
+          html += `<div style="margin:0 12px 6px;background:${challengeDone ? "linear-gradient(135deg,rgba(57,255,138,0.1),rgba(32,192,96,0.05))" : "linear-gradient(135deg,rgba(255,204,0,0.08),rgba(255,136,0,0.04))"};border-radius:10px;padding:8px 12px;border:1px solid ${challengeDone ? "rgba(57,255,138,0.3)" : "rgba(255,204,0,0.2)"};display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:8px;color:${challengeDone ? "var(--green)" : "var(--gold)"};letter-spacing:2px;text-transform:uppercase;">⚡ DAILY CHALLENGE</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text);margin-top:1px;">${h1.icon} ${h1.label} + ${h2.icon} ${h2.label}</div>
+          <div style="font-size:8px;color:var(--muted);">Complete both → 2x XP bonus</div>
+        </div>
+        <div style="font-size:22px">${challengeDone ? "✅" : "🎯"}</div>
+      </div>`;
+        }
+      }
+
+      // Today banner
+      if (tDay && isThisMonth) {
+        html += `<div class="today-banner" onclick="selectDay(${tDay.id})">
+      <div>
+        <div class="today-lbl">TODAY <span class="live-tag">LIVE</span>
+          ${diff ? `<span class="diff-badge diff-${diff}">${diff.toUpperCase()}</span>` : ""}
+        </div>
+        <div class="today-val">${tDone}/${HABITS().length} HABITS</div>
+        <div class="today-xp">+${tXP} XP today</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:24px">${tPct === 100 ? "⭐" : tPct > 70 ? "🔥" : tPct > 30 ? "💪" : "🎯"}</div>
+        <div style="font-size:16px;color:var(--accent)">▶</div>
+      </div>
+    </div>`;
+      }
+
+      // Heatmap
+      html += `<div class="heatmap-wrap" style="margin:6px 12px;">
+    <div class="heatmap-title">INTENSITY HEATMAP</div>
+    <div class="heatmap-grid">`;
+      const heatDays = getCurDays();
+      for (const d of heatDays) {
+        const done = Object.values(d.habits).filter(Boolean).length;
+        const pct = done / Math.max(HABITS().length, 1);
+        const isToday = d.date === today;
+        const alpha = pct === 0 ? 0.05 : 0.1 + pct * 0.9;
+        const color = pct === 1 ? "rgba(57,255,138," + alpha + ")" : pct > 0.7 ? "rgba(96,165,250," + alpha + ")" : pct > 0 ? "rgba(108,99,255," + alpha + ")" : "rgba(30,30,58,0.5)";
+        html += `<div class="hm-cell${isToday ? " today-ring" : ""}" style="background:${color}" onclick="selectDay(${d.id})" title="Day ${d.id}: ${done}/${HABITS().length}"></div>`;
+      }
+      html += `</div>
+    <div class="hm-legend">
+      <div class="hm-leg-cell" style="background:rgba(30,30,58,0.5)"></div><div class="hm-leg-label">None</div>
+      <div class="hm-leg-cell" style="background:rgba(108,99,255,0.5)"></div><div class="hm-leg-label">Partial</div>
+      <div class="hm-leg-cell" style="background:rgba(96,165,250,0.8)"></div><div class="hm-leg-label">Good</div>
+      <div class="hm-leg-cell" style="background:rgba(57,255,138,0.9)"></div><div class="hm-leg-label">Perfect</div>
+    </div>
+  </div>`;
+
+      // Day grid
+      html += `<div class="day-grid-section"><div style="font-family:'Bebas Neue';font-size:12px;letter-spacing:3px;color:var(--accent);margin-bottom:6px;">DAILY GRID</div><div class="day-grid">`;
+      for (const d of heatDays) {
+        const done = Object.values(d.habits).filter(Boolean).length;
+        const pct = done / Math.max(HABITS().length, 1);
+        const xp = HABITS().reduce((s, h) => s + (d.habits[h.id] ? h.xp : 0), 0);
+        const isToday = d.date === today, isPast = d.date < today, isSel = S.selectedDay === d.id;
+        const nnFail = S.nonNeg.length > 0 && isPast && S.nonNeg.some(hid => !d.habits[hid]);
+        const shielded = getAllDays().find(x => x.date === d.date)?._shielded;
+        let cls = "dc";
+        if (isSel) cls += " selected";
+        else if (pct === 1) cls += " perfect";
+        else if (pct > 0.5) cls += " good";
+        else if (pct > 0) cls += " started";
+        else if (isPast && !shielded) cls += " missed";
+        if (isToday && !isSel) cls += " today";
+        if (nnFail && !shielded) cls += " nnfail";
+        const fc = pct === 1 ? "#4ade80" : pct > 0.5 ? "#60a5fa" : "#f97316";
+        const ico = shielded ? "🛡️" : pct === 1 ? "⭐" : pct > 0.7 ? "🔥" : pct > 0 ? "💪" : isPast ? "✗" : "·";
+        const dd = S.dayDifficulty[d.date];
+        const diffDotColor = dd === "brutal" ? "#ff3a3a" : dd === "hard" ? "#facc15" : dd === "easy" ? "#4ade80" : "transparent";
+        html += `<div class="${cls}" onclick="selectDay(${d.id})">
+      ${isToday ? '<div class="today-dot"></div>' : ''}
+      ${nnFail && !shielded ? '<div class="skull-flag">💀</div>' : ''}
+      <div class="dc-num">${new Date(d.date).getDate()}</div>
+      <div class="dc-ico">${ico}</div>
+      <div class="dc-bar"><div class="dc-fill" style="width:${pct * 100}%;background:${fc}"></div></div>
+      ${xp > 0 ? `<div class="dc-xp">${xp}</div>` : ''}
+      ${dd ? `<div class="diff-dot" style="background:${diffDotColor}"></div>` : ''}
+    </div>`;
+      }
+      html += `</div></div>`;
+
+      // Day detail
+      if (S.selectedDay !== null) {
+        const d = heatDays.find(d => d.id === S.selectedDay);
+        if (d) {
+          const done = Object.values(d.habits).filter(Boolean).length;
+          const pct = Math.round((done / HABITS().length) * 100);
+          const xp = HABITS().reduce((s, h) => s + (d.habits[h.id] ? h.xp : 0), 0);
+          const suf = getTotalXP() > 0 ? Math.round((xp / getTotalXP()) * 100) : 0;
+          const fc = pct === 100 ? "linear-gradient(90deg,#4ade80,#22d3ee)" : "linear-gradient(90deg,#6c63ff,#f97316)";
+          const mood = pct === 100 ? "⭐ GOD TIER" : pct > 70 ? "🔥 CRUSHING IT" : pct > 30 ? "💪 IN THE FIGHT" : "🎯 GET MOVING";
+          const nnFailed = S.nonNeg.filter(hid => !d.habits[hid]);
+          const savedNote = S.dayNotes[d.date] || "";
+          const dDiff = S.dayDifficulty[d.date] || "";
+          const isPast = d.date < today;
+          html += `<div class="day-detail">
+        <div class="dd-hdr">
+          <div class="dd-top">
+            <div><div class="dd-title">${d.label} · ${d.date}</div>
+              <div class="dd-meta">${done}/${HABITS().length} done · ${xp}/${getTotalXP()} XP</div></div>
+            <div class="dd-right"><div class="dd-mood">${mood}</div><div class="dd-suf">Suffering: ${suf}%</div></div>
+          </div>
+          <div class="dd-prog"><div class="dd-prog-fill" style="width:${pct}%;background:${fc}"></div></div>
+          ${nnFailed.length > 0 ? `<div class="dd-nnc">💀 NON-NEG MISSED: ${nnFailed.map(hid => HABIT(hid)?.label || hid).join(", ")}</div>` : ''}
+          <div class="dd-diff-row">
+            <span class="dd-diff-label">DAY RATING:</span>
+            ${["easy", "hard", "brutal"].map(v => `<button class="diff-btn ${v}${dDiff === v ? " active" : ""}" onclick="setDifficulty('${d.date}','${v}')">${v.toUpperCase()}</button>`).join("")}
+          </div>
+          ${challengeDone && d.date === today ? `<div class="dd-challenge-complete">⚡ DAILY CHALLENGE COMPLETE! +50 BONUS XP</div>` : ''}
+        </div>
+        <div class="habits-grid">`;
+          for (const h of HABITS()) {
+            const done2 = !!d.habits[h.id], isNN = S.nonNeg.includes(h.id);
+            html += `<button class="hbt${done2 ? " done" : ""}${isNN ? " nncol" : ""}" style="--h-col:${h.col};--h-rgb:${h.rgb};" onclick="toggleHabit(${d.id},'${h.id}')">
+          <span class="hbt-ico">${h.icon}</span>
+          <div class="hbt-info">
+            <div class="hbt-name">${h.label}</div>
+            <div class="hbt-xp">+${h.xp} XP${isNN ? ` · <span class="hbt-nn">⚡MUST</span>` : ''}</div>
+          </div>
+          ${done2 ? '<span class="hbt-chk">✓</span>' : ''}
+        </button>`;
+          }
+          html += `</div>
+        <div class="dd-note-wrap">
+          <textarea class="dd-note-input" id="note-${d.date}" placeholder="How was this day? One line journal..." onblur="saveNote('${d.date}')">${savedNote}</textarea>
+          ${savedNote ? `<div class="dd-note-saved">✓ Saved</div>` : ''}
+        </div>
+        <div class="dd-actions">
+          ${isPast && done < HABITS().length ? `<button class="dd-action-btn red" onclick="showPainModal('${d.date}',null)">💀 LOG EXCUSE</button>` : ''}
+          ${isPast && done === 0 && !d._shielded ? `<button class="dd-action-btn gold" onclick="useShield('${d.date}')">🛡️ USE SHIELD (${S.shields})</button>` : ''}
+          <button class="dd-action-btn" onclick="S.selectedDay=null;renderContent()">✕ CLOSE</button>
+        </div>
+      </div>`;
+        }
+      }
+
+      // Progress prediction
+      if (pred.rate > 0) {
+        html += `<div class="prediction">
+      <div class="pred-title">📈 PREDICTION</div>
+      <div class="pred-text">At your current ${pred.rate}% completion rate, you'll finish roughly ${pred.projectedTotal}/${pred.totalDays} days active.
+      ${pred.daysToNextLvl && pred.nextLvl ? ` You're ~${pred.daysToNextLvl} days from Level ${pred.nextLvl.l} ${pred.nextLvl.title}.` : ""}</div>
+    </div>`;
+      }
+
+      // 40% rule on perfect day
+      if (tPct === 100 && isThisMonth) {
+        html += `<div class="fr-box"><div class="fr-title">THE 40% RULE</div>
+      <div class="fr-text">All done. But when your mind said stop, your body had 60% left. Remember that tomorrow — push past the voice.</div>
+    </div>`;
+      }
+
+      html += `<div style="height:12px"></div>`;
+      return html;
+    }
+
+    function selectDay(id) {
+      S.selectedDay = S.selectedDay === id ? null : id; renderContent();
+      if (S.selectedDay !== null) setTimeout(() => document.querySelector(".day-detail")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+    }
+
+    function setDifficulty(date, val) {
+      S.dayDifficulty[date] = S.dayDifficulty[date] === val ? "" : val; saveState(); renderContent();
+    }
+
+    function saveNote(date) {
+      const el = document.getElementById("note-" + date);
+      if (el) { S.dayNotes[date] = el.value.trim(); saveState(); }
+    }
+
+    /* ──────────────────────── STATS ──────────────────────── */
+    function renderStats() {
+      const stats = calcStats(), all = getAllDays();
+      const totalHabits = getTotalXP();
+      let html = ``;
+
+      // Goggins Wall
+      html += `<div class="goggins-wall">
+    <div class="gw-title">🔥 GOGGINS WALL — WORST VS BEST WEEK</div>
+    <div class="gw-compare">
+      <div class="gw-week"><div class="gw-wl">WORST</div><div class="gw-wv" style="color:var(--red2)">${stats.worstWk}</div><div class="gw-wl">XP</div></div>
+      <div class="gw-vs">VS</div>
+      <div class="gw-week"><div class="gw-wl">BEST</div><div class="gw-wv" style="color:var(--green)">${stats.bestWk}</div><div class="gw-wl">XP</div></div>
+    </div>
+  </div>`;
+
+      // Lie Detector
+      html += `<div class="lie-det">
+    <div class="ld-title">🔍 LIE DETECTOR</div>
+    <div class="ld-row">
+      <div class="ld-num" style="color:${stats.lieScore >= 80 ? "var(--green)" : stats.lieScore >= 50 ? "var(--gold)" : "var(--red2)"}">${stats.lieScore}%</div>
+      <div class="ld-desc">${S.nonNeg.length === 0 ? "Set non-negotiables in Badges tab." : stats.lieScore >= 80 ? "Keeping your contract. Respect." : stats.lieScore >= 50 ? "Keeping it sometimes. Not good enough." : "You lie to yourself more than you keep your word. Fix it."}</div>
+    </div>
+  </div>`;
+
+      if (stats.weakHabit) {
+        html += `<div class="weak-spot">
+      <div class="ws-title">⚠️ WEAK HABIT</div>
+      <div style="display:flex;align-items:center;gap:9px;">
+        <span style="font-size:22px">${stats.weakHabit.h.icon}</span>
+        <div><div style="font-size:12px;font-weight:700">${stats.weakHabit.h.label}</div>
+          <div style="font-size:9px;color:var(--muted)">${stats.weakHabit.count} times total. This is your weakness. Attack it daily.</div>
+        </div>
+      </div>
+    </div>`;
+      }
+
+      html += `<div class="stats-grid">
+    ${sc("Cur Streak", stats.curStreak + "🔥", "days")}${sc("Best Streak", stats.maxStreak + "⚡", "all time")}
+    ${sc("Total XP", stats.totalXP + "💎", getLvl(stats.totalXP).title)}${sc("Perfect Days", stats.perfectDays + "⭐", "100%")}
+    ${sc("Days Active", stats.totalDays + "💪", "total")}${sc("Avg Suf", stats.avgSuf + "%", "effort")}
+    ${sc("Mirror Honest", stats.mirrorYes + "🪞", "times")}${sc("Shields", S.shields + "🛡️", "left")}
+  </div>`;
+
+      // Difficulty chart
+      html += `<div class="diff-chart">
+    <div class="dc-title">DIFFICULTY LOG</div>
+    <div class="diff-bars">
+      ${[["easy", stats.diffCounts.easy, "#4ade80"], ["hard", stats.diffCounts.hard, "#facc15"], ["brutal", stats.diffCounts.brutal, "#ff3a3a"]].map(([lbl, cnt, col]) => {
+        const maxC = Math.max(stats.diffCounts.easy, stats.diffCounts.hard, stats.diffCounts.brutal, 1);
+        const h = Math.round((cnt / maxC) * 44);
+        return `<div class="diff-bar-wrap">
+          <div style="display:flex;align-items:flex-end;height:44px;justify-content:center;">
+            <div class="diff-bar-inner" style="width:30px;height:${h}px;background:${col};"></div>
+          </div>
+          <div class="diff-bar-label" style="color:${col}">${lbl.toUpperCase()}</div>
+          <div class="diff-bar-count" style="color:${col}">${cnt}</div>
+        </div>`;
+      }).join("")}
+    </div>
+  </div>`;
+
+      html += `<div class="hbkd"><div style="font-family:'Bebas Neue';font-size:12px;letter-spacing:3px;color:var(--accent);margin-bottom:8px;">HABIT BREAKDOWN</div>`;
+      for (const h of HABITS()) {
+        const cnt = all.filter(d => d.habits[h.id]).length;
+        const pct = Math.round((cnt / Math.max(all.length, 1)) * 100);
+        html += `<div class="hb-row">
+      <div class="hb-top"><span>${h.icon} ${h.label}</span><span style="color:var(--muted)">${cnt}d (${pct}%)</span></div>
+      <div class="hb-bar"><div class="hb-fill" style="width:${pct}%;background:${h.col}"></div></div>
+    </div>`;
+      }
+      html += `</div>`;
+
+      html += `<div class="share-card-wrap">
+    <button class="share-btn" onclick="shareStats()">📤 SHARE MY STATS</button>
+  </div>`;
+
+      html += `<div class="aar-trig" onclick="showAARModal()">
+    <div><div class="aar-trig-title">📋 AFTER ACTION REPORT</div><div class="aar-trig-sub">Rate your week. Be brutal.</div></div>
+    <div style="font-size:18px;color:var(--gold)">▶</div>
+  </div>`;
+
+      html += `<div style="height:12px"></div>`;
+      return html;
+    }
+    function sc(lbl, val, sub) { return `<div class="sc"><div class="sc-lbl">${lbl}</div><div class="sc-val">${val}</div><div class="sc-sub">${sub}</div></div>`; }
+
+    /* ──────────────────────── WAR LOG ──────────────────────── */
+    function renderWar() {
+      let html = `<div class="war-section">
+    <div style="font-family:'Bebas Neue';font-size:13px;letter-spacing:2px;color:var(--red2);margin-bottom:8px;">💀 PAIN LOGS</div>
+    ${S.painLogs.length === 0 ? '<div style="font-size:10px;color:var(--muted);font-style:italic;">Zero excuses. Keep it that way.</div>' :
+          S.painLogs.slice().reverse().map(pl => `<div class="pl-entry"><div class="pl-date">${pl.date}</div><div class="pl-text">"${pl.text}"</div></div>`).join("")}
+  </div>`;
+      html += `<div class="war-section">
+    <div style="font-family:'Bebas Neue';font-size:13px;letter-spacing:2px;color:var(--accent);margin-bottom:8px;">🪞 MIRROR LOG</div>
+    ${S.mirrorLog.length === 0 ? '<div style="font-size:10px;color:var(--muted);font-style:italic;">Open daily to get mirror tests.</div>' :
+          S.mirrorLog.slice().reverse().slice(0, 20).map(m => `<div class="mirror-row">
+        <span style="color:var(--muted)">${m.date}</span>
+        <span style="color:${m.answer === "yes" ? "var(--green)" : "var(--red2)"};font-weight:700">${m.answer === "yes" ? "✓ HONEST" : "✗ FAILED"}</span>
+      </div>`).join("")}
+  </div>`;
+      html += `<div class="war-section">
+    <div style="font-family:'Bebas Neue';font-size:13px;letter-spacing:2px;color:var(--gold);margin-bottom:8px;">📋 AFTER ACTION REPORTS</div>
+    ${S.aarLog.length === 0 ? '<div style="font-size:10px;color:var(--muted);font-style:italic;">No reports yet. Go to Stats tab.</div>' :
+          S.aarLog.slice().reverse().map(a => `<div class="aar-entry">
+        <div class="aar-entry-title">${a.weekLabel}</div>
+        <div class="aar-scores">
+          <div class="aar-badge">💪 ${a.effort}/10</div>
+          <div class="aar-badge">🎯 ${a.focus}/10</div>
+          <div class="aar-badge">🤥 ${a.excuses}/10</div>
+        </div>
+        ${a.notes ? `<div style="font-size:9px;color:var(--muted2);margin-top:4px;font-style:italic;">"${a.notes}"</div>` : ''}
+      </div>`).join("")}
+  </div>`;
+      // Day journal notes
+      const noteEntries = Object.entries(S.dayNotes).filter(([k, v]) => v).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10);
+      if (noteEntries.length > 0) {
+        html += `<div class="war-section">
+      <div style="font-family:'Bebas Neue';font-size:13px;letter-spacing:2px;color:var(--accent2);margin-bottom:8px;">📓 DAY JOURNAL</div>
+      ${noteEntries.map(([date, text]) => `<div class="pl-entry" style="border-left-color:var(--accent);">
+        <div class="pl-date">${date}</div><div class="pl-text">"${text}"</div>
+      </div>`).join("")}
+    </div>`;
+      }
+      html += `<div style="height:12px"></div>`;
+      return html;
+    }
+
+    /* ──────────────────────── BADGES ──────────────────────── */
+    function renderBadges() {
+      const stats = calcStats(), unlocked = BADGES.filter(b => b.cond(stats));
+      let html = `<div class="badges-hdr">
+    <div class="badges-title">ACHIEVEMENTS</div>
+    <div class="badges-sub">${unlocked.length}/${BADGES.length} unlocked · ${S.shields} shields left</div>
+  </div>
+  <div class="badges-grid">`;
+      for (const b of BADGES) {
+        const ok = b.cond(stats);
+        html += `<div class="bc${ok ? " unlocked" : ""}">
+      <div class="bc-ico">${b.icon}</div>
+      <div><div class="bc-name">${b.label}</div><div class="bc-desc">${b.desc}</div>${ok ? '<div class="bc-tag">✓ UNLOCKED</div>' : ''}</div>
+    </div>`;
+      }
+      html += `</div>`;
+      html += `<div class="contract-section">
+    <div class="cs-title">⚡ NON-NEGOTIABLE CONTRACT</div>
+    <div style="font-size:8px;color:var(--muted);margin-bottom:8px;">Toggle on = MUST DO daily. Miss one = day FAILED. Red skull on grid.</div>`;
+      for (const h of HABITS()) {
+        const on = S.nonNeg.includes(h.id);
+        html += `<div class="cs-row">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;">${h.icon} ${h.label}</div>
+      <button class="cs-toggle${on ? " on" : ""}" onclick="toggleNonNeg('${h.id}')"></button>
+    </div>`;
+      }
+      html += `</div>`;
+      html += `<div class="fr-box">
+    <div class="fr-title">GOGGINS' 40% RULE</div>
+    <div class="fr-text">When your mind says you're done, you're at 40%. Your body has 60% left. That gap between quitting and continuing — that's where you're built.</div>
+  </div><div style="height:12px"></div>`;
+      return html;
+    }
+    function toggleNonNeg(hid) {
+      if (S.nonNeg.includes(hid)) S.nonNeg = S.nonNeg.filter(h => h !== hid); else S.nonNeg.push(hid);
+      saveState(); renderContent();
+    }
+
+    /* ──────────────────────── SETTINGS ──────────────────────── */
+    function renderSettings() {
+      let html = ``;
+
+      // Profile
+      html += `<div class="settings-section">
+    <div class="settings-title">👤 PROFILE</div>
+    <div class="setting-row">
+      <div><div class="setting-label">Name</div></div>
+      <input class="setting-input" value="${S.userName}" placeholder="Your name" onchange="S.userName=this.value;saveState()" maxlength="20"/>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">Your Why</div><div class="setting-sub">Shows as daily banner</div></div>
+    </div>
+    <textarea class="modal-ta" style="margin-top:4px;" placeholder="I'm doing this because..." onchange="S.userWhy=this.value;saveState()" maxlength="120">${S.userWhy}</textarea>
+  </div>`;
+
+      // Habits Management
+      html += `<div class="habits-manage">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div class="settings-title" style="margin-bottom:0">💪 MY HABITS</div>
+      <button onclick="showAddHabitModal()" style="padding:5px 10px;background:var(--accent);border:none;border-radius:7px;color:#fff;font-size:10px;font-weight:700;cursor:pointer;">+ ADD</button>
+    </div>`;
+      for (const h of HABITS()) {
+        html += `<div class="habit-entry">
+      <div class="habit-entry-ico">${h.icon}</div>
+      <div class="habit-entry-info">
+        <div class="habit-entry-name">${h.label}</div>
+        <div class="habit-entry-xp">+${h.xp} XP · ${h.col}</div>
+      </div>
+      ${!h.builtin ? `<button class="habit-del-btn" onclick="deleteHabit('${h.id}')">✕</button>` : '<span style="font-size:8px;color:var(--muted)">built-in</span>'}
+    </div>`;
+      }
+      html += `</div>`;
+
+      // Custom Quotes
+      html += `<div class="settings-section">
+    <div class="settings-title">💬 MY QUOTES</div>
+    <div style="font-size:9px;color:var(--muted);margin-bottom:8px;">Add quotes that inspire YOU. They rotate daily with the built-in ones.</div>
+    <div class="quotes-list">
+      ${S.userQuotes.length === 0 ? '<div style="font-size:10px;color:var(--muted);font-style:italic;margin-bottom:6px;">No custom quotes yet.</div>' :
+          S.userQuotes.map((q, i) => {
+            const text = typeof q === "string" ? q : q.text;
+            return `<div class="quote-entry">
+            <div class="quote-text">"${text}"</div>
+            <button class="quote-del" onclick="deleteQuote(${i})">✕</button>
+          </div>`;
+          }).join("")}
+    </div>
+    <div class="add-quote-row">
+      <input class="add-quote-input" id="new-quote" placeholder="Enter an inspiring quote..." maxlength="150"/>
+      <button class="add-quote-btn" onclick="addQuote()">ADD</button>
+    </div>
+  </div>`;
+
+      // Notifications
+      html += `<div class="settings-section">
+    <div class="settings-title">🔔 REMINDERS</div>
+    <div class="setting-row">
+      <div><div class="setting-label">Daily Reminder</div><div class="setting-sub">Set your grind time</div></div>
+    </div>
+    <div class="notif-row">
+      <input type="time" class="notif-time" id="notif-time" value="${S.notifTime}" onchange="S.notifTime=this.value;saveState()"/>
+      <button class="notif-btn" onclick="enableNotifs()">ENABLE</button>
+    </div>
+    <div class="notif-status" id="notif-status">${S.notifEnabled ? "✓ Notifications active" : ""}</div>
+  </div>`;
+
+      // Theme & Display
+      html += `<div class="settings-section">
+    <div class="settings-title">🎨 DISPLAY</div>
+    <div class="setting-row">
+      <div><div class="setting-label">Theme</div></div>
+      <button onclick="toggleTheme()" style="padding:6px 14px;background:var(--bg3);border:1px solid var(--border2);border-radius:7px;color:var(--text);font-size:12px;cursor:pointer;">${S.theme === "dark" ? "🌙 Dark" : "☀️ Light"}</button>
+    </div>
+  </div>`;
+
+      // Data management
+      html += `<div class="settings-section">
+    <div class="settings-title">📦 DATA</div>
+    <div class="setting-row">
+      <div><div class="setting-label">Export Stats</div><div class="setting-sub">Share your progress</div></div>
+      <button onclick="shareStats()" style="padding:6px 12px;background:var(--accent);border:none;border-radius:7px;color:#fff;font-size:11px;font-weight:700;cursor:pointer;">SHARE</button>
+    </div>
+    <div class="setting-row">
+      <div><div class="setting-label">Reset All Data</div><div class="setting-sub" style="color:var(--red2)">This cannot be undone</div></div>
+      <button onclick="resetData()" style="padding:6px 12px;background:rgba(255,58,58,0.1);border:1px solid rgba(255,58,58,0.3);border-radius:7px;color:var(--red2);font-size:11px;font-weight:700;cursor:pointer;">RESET</button>
+    </div>
+  </div>`;
+
+      html += `<div style="text-align:center;padding:12px;font-size:8px;color:var(--muted);">GRIND MODE v4 · ALL DATA STORED ON YOUR DEVICE · 100% OFFLINE</div>`;
+      html += `<div style="height:12px"></div>`;
+      return html;
+    }
+
+    function addQuote() {
+      const el = document.getElementById("new-quote");
+      const text = el?.value?.trim();
+      if (!text) return;
+      S.userQuotes.push({ text, author: "You" });
+      saveState(); el.value = ""; renderContent();
+    }
+    function deleteQuote(i) {
+      S.userQuotes.splice(i, 1); saveState(); renderContent();
+    }
+    function resetData() {
+      if (confirm("DELETE ALL DATA? This cannot be undone. Your entire grind history will be gone.")) {
+        localStorage.removeItem(KEY); location.reload();
+      }
+    }
+
+    /* ═══════════════════════════════════════════
+       BOOT
+    ═══════════════════════════════════════════ */
+    loadState();
+    if (!S.currentMonth) { S.currentMonth = { y: 2026, m: 2 }; ensureMonth(2026, 2); saveState(); }
+    if (S.theme === "light") { document.documentElement.setAttribute("data-theme", "light"); document.getElementById("theme-btn").textContent = "☀️"; }
+    // Sync tab buttons (settings tab not in original tabbar)
+    if (!document.getElementById("tab-settings")) {
+      const tb = document.querySelector(".tabbar");
+      if (tb) {
+        const b = document.createElement("button"); b.className = "tab"; b.id = "tab-settings";
+        b.innerHTML = '<span class="tab-ico">⚙️</span>SETUP'; b.onclick = () => switchTab("settings"); tb.appendChild(b);
+      }
+    }
+    updateHeader(); renderContent();
+    checkShieldReward();
+    setTimeout(() => {
+      if (!S.onboardDone) showOnboarding();
+      else { checkMirrorTest(); setTimeout(checkCallout, 800); }
+    }, 500);
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").then(() => {
+        if (S.notifEnabled) scheduleNotif();
+      }).catch(err => console.warn('SW registration failed:', err)));
+    }
+
+    /* ═══════════════════════════════════════════
+       PWA INSTALL PROMPT
+    ═══════════════════════════════════════════ */
+    let deferredPrompt = null;
+    const INSTALL_DISMISS_KEY = 'grindmode_install_dismissed';
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      showInstallBanner();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      hideInstallBanner();
+      localStorage.setItem(INSTALL_DISMISS_KEY, 'installed');
+    });
+
+    function isStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches
+        || window.navigator.standalone === true
+        || document.referrer.includes('android-app://');
+    }
+
+    function isIOS() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    }
+
+    function showInstallBanner() {
+      if (isStandalone()) return;
+      const dismissed = localStorage.getItem(INSTALL_DISMISS_KEY);
+      if (dismissed) {
+        const ts = parseInt(dismissed);
+        if (!isNaN(ts) && Date.now() - ts < 7 * 24 * 60 * 60 * 1000) return;
+      }
+      if (document.getElementById('install-banner')) return;
+
+      const b = document.createElement('div');
+      b.className = 'install-banner';
+      b.id = 'install-banner';
+
+      if (isIOS()) {
+        b.innerHTML = `
+      <div class="install-banner-row">
+        <div class="install-icon">🔥</div>
+        <div class="install-info">
+          <div class="install-title">INSTALL GRIND MODE</div>
+          <div class="install-sub">Add to your home screen for the full app experience</div>
+        </div>
+      </div>
+      <div class="ios-steps">
+        <div class="ios-step"><span class="ios-step-num">1</span> Tap the <b>Share</b> button ⬆️ in Safari</div>
+        <div class="ios-step"><span class="ios-step-num">2</span> Scroll down and tap <b>"Add to Home Screen"</b></div>
+        <div class="ios-step"><span class="ios-step-num">3</span> Tap <b>"Add"</b> — you're locked in 🔥</div>
+      </div>
+      <div class="install-btns">
+        <button class="install-dismiss" onclick="dismissInstall()">GOT IT</button>
+      </div>`;
+      } else {
+        b.innerHTML = `
+      <div class="install-banner-row">
+        <div class="install-icon">🔥</div>
+        <div class="install-info">
+          <div class="install-title">INSTALL GRIND MODE</div>
+          <div class="install-sub">Install as an app for offline access & full screen mode</div>
+        </div>
+      </div>
+      <div class="install-btns">
+        <button class="install-btn" onclick="triggerInstall()">INSTALL APP</button>
+        <button class="install-dismiss" onclick="dismissInstall()">LATER</button>
+      </div>`;
+      }
+      document.body.appendChild(b);
+    }
+
+    function hideInstallBanner() {
+      const b = document.getElementById('install-banner');
+      if (b) b.remove();
+    }
+
+    async function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      hideInstallBanner();
+      if (outcome === 'dismissed') {
+        localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now()));
+      }
+    }
+
+    function dismissInstall() {
+      hideInstallBanner();
+      localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now()));
+    }
+
+    // Show iOS install banner on load if applicable
+    setTimeout(() => {
+      if (isIOS() && !isStandalone()) showInstallBanner();
+    }, 2000);
+  </script>
+</body>
+
+</html>
