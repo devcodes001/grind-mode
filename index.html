@@ -3189,36 +3189,46 @@
     /* ═══════════════════════════════════════════
        ADD / REMOVE CUSTOM HABIT
     ═══════════════════════════════════════════ */
-    let ah_emoji = "🎯", ah_colorIdx = 8;
-    function showAddHabitModal() {
+    let ah_editingId = null, ah_emoji = "🎯", ah_colorIdx = 8, ah_xp = 15;
+    function showAddHabitModal(editId = null) {
+      ah_editingId = editId;
       const EMOJIS = ["🎯", "🏃", "🧘", "📖", "💧", "🥤", "🌅", "🎵", "✍️", "🏊", "🚴", "🧹", "💊", "📝", "🎨", "🤸", "💡", "🌙", "🥗", "⚡", "🔑", "🎤", "🏆", "🧠", "💪", "🌿", "🔥", "⭐"];
+      let defName = "", title = "➕ ADD HABIT", btnText = "ADD HABIT";
+      ah_emoji = "🎯"; ah_colorIdx = 8; ah_xp = 15;
+      if (editId) {
+        const h = HABIT(editId);
+        if (h) {
+          title = "✏️ EDIT HABIT"; btnText = "SAVE HABIT"; defName = h.label; ah_emoji = h.icon; ah_xp = h.xp;
+          const cc = HABIT_COLORS.findIndex(c => c.col === h.col);
+          if (cc >= 0) ah_colorIdx = cc;
+        }
+      }
       const el = document.createElement("div"); el.className = "modal-ov"; el.id = "ah-modal";
       el.innerHTML = `<div class="add-habit-sheet">
-    <div class="ah-title">➕ ADD CUSTOM HABIT</div>
+    <div class="ah-title">${title}</div>
     <div class="ah-row">
-      <input class="ah-input" id="ah-name" placeholder="Habit name" maxlength="20"/>
+      <input class="ah-input" id="ah-name" placeholder="Habit name" maxlength="20" value="${defName}"/>
     </div>
     <div style="font-size:9px;color:var(--muted);margin-bottom:6px;">PICK ICON</div>
     <div class="emoji-picker" id="ep">
-      ${EMOJIS.map(e => `<div class="ep-btn${e === "🎯" ? " selected" : ""}" onclick="ah_selEmoji('${e}',this)">${e}</div>`).join("")}
+      ${EMOJIS.map(e => `<div class="ep-btn${e === ah_emoji ? " selected" : ""}" onclick="ah_selEmoji('${e}',this)">${e}</div>`).join("")}
     </div>
     <div style="font-size:9px;color:var(--muted);margin-bottom:6px;">XP VALUE</div>
     <div class="xp-options">
-      ${[5, 10, 15, 20, 25, 30].map(x => `<div class="xp-opt${x === 15 ? " selected" : ""}" onclick="ah_selXP(${x},this)">${x} XP</div>`).join("")}
+      ${[5, 10, 15, 20, 25, 30].map(x => `<div class="xp-opt${x === ah_xp ? " selected" : ""}" onclick="ah_selXP(${x},this)">${x} XP</div>`).join("")}
     </div>
     <div style="font-size:9px;color:var(--muted);margin:6px 0;">COLOR</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-      ${HABIT_COLORS.map((c, i) => `<div onclick="ah_selColor(${i},this)" style="width:24px;height:24px;border-radius:50%;background:${c.col};cursor:pointer;border:2px solid ${i === 8 ? "white" : "transparent"};transition:border 0.15s;"></div>`).join("")}
+      ${HABIT_COLORS.map((c, i) => `<div onclick="ah_selColor(${i},this)" style="width:24px;height:24px;border-radius:50%;background:${c.col};cursor:pointer;border:2px solid ${i === ah_colorIdx ? "white" : "transparent"};transition:border 0.15s;"></div>`).join("")}
     </div>
     <div class="modal-btns">
-      <button class="modal-submit" onclick="submitAddHabit()">ADD HABIT</button>
+      <button class="modal-submit" onclick="submitAddHabit()">${btnText}</button>
       <button class="modal-cancel" onclick="document.getElementById('ah-modal').remove()">CANCEL</button>
     </div>
   </div>`;
       document.body.appendChild(el);
       document.getElementById("ah-name").focus();
     }
-    let ah_xp = 15;
     function ah_selEmoji(e, el) { ah_emoji = e; document.querySelectorAll(".ep-btn").forEach(x => x.classList.remove("selected")); el.classList.add("selected"); }
     function ah_selXP(x, el) { ah_xp = x; document.querySelectorAll(".xp-opt").forEach(e => e.classList.remove("selected")); el.classList.add("selected"); }
     function ah_selColor(i, el) { ah_colorIdx = i; document.querySelectorAll(".modal-ov [onclick^='ah_selColor']").forEach(e => e.style.border = "2px solid transparent"); el.style.border = "2px solid white"; }
@@ -3226,8 +3236,15 @@
       const name = document.getElementById("ah-name")?.value?.trim();
       if (!name) { alert("Enter a habit name"); return; }
       const col = HABIT_COLORS[ah_colorIdx];
-      const id = "custom_" + Date.now();
-      S.habits.push({ id, label: name, icon: ah_emoji, xp: ah_xp, col: col.col, rgb: col.rgb, builtin: false });
+      if (ah_editingId) {
+        const h = HABIT(ah_editingId);
+        if (h) {
+          h.label = name; h.icon = ah_emoji; h.xp = ah_xp; h.col = col.col; h.rgb = col.rgb;
+        }
+      } else {
+        const id = "custom_" + Date.now();
+        S.habits.push({ id, label: name, icon: ah_emoji, xp: ah_xp, col: col.col, rgb: col.rgb, builtin: false });
+      }
       saveState(); document.getElementById("ah-modal")?.remove(); renderContent();
     }
     function deleteHabit(id) {
@@ -3777,7 +3794,8 @@
         <div class="habit-entry-name">${h.label}</div>
         <div class="habit-entry-xp">+${h.xp} XP · ${h.col}</div>
       </div>
-      ${!h.builtin ? `<button class="habit-del-btn" onclick="deleteHabit('${h.id}')">✕</button>` : '<span style="font-size:8px;color:var(--muted)">built-in</span>'}
+      <button class="habit-del-btn" style="margin-right:4px;" onclick="showAddHabitModal('${h.id}')">✏️</button>
+      <button class="habit-del-btn" onclick="deleteHabit('${h.id}')">✕</button>
     </div>`;
       }
       html += `</div>`;
