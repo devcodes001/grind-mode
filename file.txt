@@ -1,0 +1,10 @@
+I’m reviewing the workspace files to understand the project and summarize it accurately.
+
+Read [](file:///workspaces/grind-mode/README.md)
+
+Read [](file:///workspaces/grind-mode/index.html#1-1), lines 1 to 250
+
+Read [](file:///workspaces/grind-mode/manifest.json)
+
+Abstract:
+Grind Mode is a mobile-first progressive web application that functions as a gamified daily habit and discipline tracker. Designed around a high-intensity, no-excuses mindset, it helps users build consistency by tracking daily progress, maintaining streaks, and receiving immediate visual feedback through a sleek and immersive interface. The project blends productivity and fitness motivation with modern PWA capabilities, making it easy to use on mobile devices while reinforcing commitment, resilience, and long-term self-improvement.
